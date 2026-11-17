@@ -1,0 +1,2 @@
+CREATE POLICY "admin reads pedidos files" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'pedidos' AND public.has_role(auth.uid(),'admin'));
+CREATE POLICY "admin deletes pedidos files" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'pedidos' AND public.has_role(auth.uid(),'admin'));
