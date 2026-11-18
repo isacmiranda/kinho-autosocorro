@@ -11,7 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
+import { Route as ContaRouteImport } from './routes/conta'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as PedidosRouteImport } from './routes/pedidos'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SolicitarRouteImport } from './routes/solicitar'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,9 +29,34 @@ const CatalogoRoute = CatalogoRouteImport.update({
   path: '/catalogo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContaRoute = ContaRouteImport.update({
+  id: '/conta',
+  path: '/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PedidosRoute = PedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolicitarRoute = SolicitarRouteImport.update({
   id: '/solicitar',
   path: '/solicitar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidoTokenRoute = PedidoTokenRouteImport.update({
@@ -38,34 +68,82 @@ const PedidoTokenRoute = PedidoTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/catalogo': typeof CatalogoRoute
+  '/conta': typeof ContaRoute
+  '/cookies': typeof CookiesRoute
+  '/pedidos': typeof PedidosRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/solicitar': typeof SolicitarRoute
+  '/termos': typeof TermosRoute
   '/pedido/$token': typeof PedidoTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/catalogo': typeof CatalogoRoute
+  '/conta': typeof ContaRoute
+  '/cookies': typeof CookiesRoute
+  '/pedidos': typeof PedidosRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/solicitar': typeof SolicitarRoute
+  '/termos': typeof TermosRoute
   '/pedido/$token': typeof PedidoTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/catalogo': typeof CatalogoRoute
+  '/conta': typeof ContaRoute
+  '/cookies': typeof CookiesRoute
+  '/pedidos': typeof PedidosRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/solicitar': typeof SolicitarRoute
+  '/termos': typeof TermosRoute
   '/pedido/$token': typeof PedidoTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/catalogo' | '/solicitar' | '/pedido/$token'
+  fullPaths:
+    | '/'
+    | '/catalogo'
+    | '/conta'
+    | '/cookies'
+    | '/pedidos'
+    | '/privacidade'
+    | '/solicitar'
+    | '/termos'
+    | '/pedido/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/catalogo' | '/solicitar' | '/pedido/$token'
-  id: '__root__' | '/' | '/catalogo' | '/solicitar' | '/pedido/$token'
+  to:
+    | '/'
+    | '/catalogo'
+    | '/conta'
+    | '/cookies'
+    | '/pedidos'
+    | '/privacidade'
+    | '/solicitar'
+    | '/termos'
+    | '/pedido/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/catalogo'
+    | '/conta'
+    | '/cookies'
+    | '/pedidos'
+    | '/privacidade'
+    | '/solicitar'
+    | '/termos'
+    | '/pedido/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CatalogoRoute: typeof CatalogoRoute
+  ContaRoute: typeof ContaRoute
+  CookiesRoute: typeof CookiesRoute
+  PedidosRoute: typeof PedidosRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   SolicitarRoute: typeof SolicitarRoute
+  TermosRoute: typeof TermosRoute
   PedidoTokenRoute: typeof PedidoTokenRoute
 }
 
@@ -85,11 +163,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CatalogoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conta': {
+      id: '/conta'
+      path: '/conta'
+      fullPath: '/conta'
+      preLoaderRoute: typeof ContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pedidos': {
+      id: '/pedidos'
+      path: '/pedidos'
+      fullPath: '/pedidos'
+      preLoaderRoute: typeof PedidosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solicitar': {
       id: '/solicitar'
       path: '/solicitar'
       fullPath: '/solicitar'
       preLoaderRoute: typeof SolicitarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedido/$token': {
@@ -105,7 +218,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CatalogoRoute: CatalogoRoute,
+  ContaRoute: ContaRoute,
+  CookiesRoute: CookiesRoute,
+  PedidosRoute: PedidosRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   SolicitarRoute: SolicitarRoute,
+  TermosRoute: TermosRoute,
   PedidoTokenRoute: PedidoTokenRoute,
 }
 export const routeTree = rootRouteImport
