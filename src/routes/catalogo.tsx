@@ -18,9 +18,9 @@ export const Route = createFileRoute("/catalogo")({
   }),
   head: () => ({
     meta: [
-      { title: "Catálogo | Kinho Bateria e Auto Socorro" },
+      { title: "Catálogo | Kinho Mecânica" },
       { name: "description", content: "Baterias Moura, carga de bateria no local, acessórios e serviços de oficina sob orçamento." },
-      { property: "og:title", content: "Catálogo Kinho Auto Socorro" },
+      { property: "og:title", content: "Catálogo Kinho Mecânica" },
       { property: "og:description", content: "Baterias, carga no local, acessórios e serviços de oficina." },
     ],
   }),

@@ -630,13 +630,17 @@ export type Database = {
           ja_foi_outro_mecanico: boolean | null
           janelas: Json
           lat: number | null
+          laudo: string | null
           lng: number | null
           local_visita: string
           mechanic_id: string | null
+          orcamento: Json
+          orcamento_total: number | null
           order_id: string | null
           pode_rodar: string | null
           protocolo: string
           public_token: string
+          resposta_cliente_em: string | null
           sintomas: string[]
           status: Database["public"]["Enums"]["visit_status"]
           token_expires_at: string
@@ -660,13 +664,17 @@ export type Database = {
           ja_foi_outro_mecanico?: boolean | null
           janelas?: Json
           lat?: number | null
+          laudo?: string | null
           lng?: number | null
           local_visita?: string
           mechanic_id?: string | null
+          orcamento?: Json
+          orcamento_total?: number | null
           order_id?: string | null
           pode_rodar?: string | null
           protocolo?: string
           public_token?: string
+          resposta_cliente_em?: string | null
           sintomas?: string[]
           status?: Database["public"]["Enums"]["visit_status"]
           token_expires_at?: string
@@ -690,13 +698,17 @@ export type Database = {
           ja_foi_outro_mecanico?: boolean | null
           janelas?: Json
           lat?: number | null
+          laudo?: string | null
           lng?: number | null
           local_visita?: string
           mechanic_id?: string | null
+          orcamento?: Json
+          orcamento_total?: number | null
           order_id?: string | null
           pode_rodar?: string | null
           protocolo?: string
           public_token?: string
+          resposta_cliente_em?: string | null
           sintomas?: string[]
           status?: Database["public"]["Enums"]["visit_status"]
           token_expires_at?: string
@@ -766,6 +778,7 @@ export type Database = {
         Args: { _order_id: string }
         Returns: undefined
       }
+      purge_old_personal_data: { Args: never; Returns: number }
       respond_offer: {
         Args: { _accept: boolean; _offer_id: string }
         Returns: string

@@ -43,7 +43,7 @@ export const Route = createFileRoute("/solicitar")({
   }),
   head: () => ({
     meta: [
-      { title: "Pedir socorro | Kinho Bateria e Auto Socorro" },
+      { title: "Pedir socorro | Kinho Mecânica" },
       { name: "description", content: "Peça socorro de bateria no local em 4 passos: itens, veículo e local, seus dados e pagamento." },
       { property: "og:title", content: "Pedir socorro agora | Kinho" },
       { property: "og:description", content: "Socorro de bateria no local 24 horas em São Paulo." },

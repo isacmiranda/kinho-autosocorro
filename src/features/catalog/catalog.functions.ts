@@ -50,7 +50,7 @@ export const getPublicSettings = createServerFn({ method: "GET" }).handler(async
   }
   const map = Object.fromEntries((data ?? []).map((r) => [r.chave, r.valor])) as Record<string, unknown>;
   return {
-    nome_negocio: (map.nome_negocio as string) ?? "Kinho Bateria e Auto Socorro",
+    nome_negocio: (map.nome_negocio as string) ?? "Kinho Mecânica",
     atendimento_24h: (map.atendimento_24h as boolean) ?? true,
     whatsapp_plantao: (map.whatsapp_plantao as string) ?? "",
     endereco: (map.endereco as string) ?? "",
