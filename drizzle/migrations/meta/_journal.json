@@ -22,6 +22,13 @@
       "when": 1795042573403,
       "tag": "0002_laudo_orcamento_retencao",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795088648512,
+      "tag": "0003_mechanic_availability_fn",
+      "breakpoints": true
     }
   ]
 }

@@ -783,6 +783,14 @@ export type Database = {
         Args: { _accept: boolean; _offer_id: string }
         Returns: string
       }
+      set_my_availability: {
+        Args: {
+          _lat?: number
+          _lng?: number
+          _status: Database["public"]["Enums"]["mechanic_availability"]
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "cliente" | "mecanico" | "admin"

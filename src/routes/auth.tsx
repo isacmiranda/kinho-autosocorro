@@ -1,0 +1,62 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { PageHeader } from "@/components/app/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Entrar | Kinho Mecânica" },
+      { name: "description", content: "Acesso para mecânicos, administradores e clientes da Kinho Mecânica." },
+      { property: "og:title", content: "Entrar | Kinho Mecânica" },
+      { property: "og:description", content: "Acesso para mecânicos, administradores e clientes da Kinho Mecânica." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"entrar" | "cadastrar">("entrar");
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = mode === "entrar"
+      ? await supabase.auth.signInWithPassword({ email, password: senha })
+      : await supabase.auth.signUp({ email, password: senha, options: { emailRedirectTo: window.location.origin + "/conta" } });
+    setBusy(false);
+    if (error) return toast.error(error.message === "Invalid login credentials" ? "E-mail ou senha incorretos" : error.message);
+    if (mode === "cadastrar") return toast.success("Conta criada! Confira seu e-mail para confirmar.");
+    navigate({ to: "/conta" });
+  }
+
+  async function google() {
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/conta" });
+    if (r && "error" in r && r.error) toast.error("Não foi possível entrar com Google");
+  }
+
+  return (
+    <main>
+      <PageHeader title={mode === "entrar" ? "Entrar" : "Criar conta"} subtitle="Mecânicos, equipe e clientes" />
+      <form onSubmit={submit} className="space-y-3 px-4">
+        <Input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        <Input type="password" required minLength={6} placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete={mode === "entrar" ? "current-password" : "new-password"} />
+        <Button type="submit" className="w-full" disabled={busy}>{mode === "entrar" ? "Entrar" : "Criar conta"}</Button>
+        <Button type="button" variant="outline" className="w-full" onClick={google}>Continuar com Google</Button>
+        <button type="button" className="w-full text-sm text-muted-foreground underline" onClick={() => setMode(mode === "entrar" ? "cadastrar" : "entrar")}>
+          {mode === "entrar" ? "Não tem conta? Criar agora" : "Já tenho conta"}
+        </button>
+      </form>
+    </main>
+  );
+}

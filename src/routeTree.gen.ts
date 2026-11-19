@@ -10,18 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ContaRouteImport } from './routes/conta'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as MeusDadosRouteImport } from './routes/meus-dados'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SolicitarRouteImport } from './routes/solicitar'
 import { Route as TermosRouteImport } from './routes/termos'
+import { Route as VisitaRouteImport } from './routes/visita'
+import { Route as AuthenticatedMecanicoRouteImport } from './routes/_authenticated/mecanico'
 import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
+import { Route as VisitaTokenRouteImport } from './routes/visita.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CatalogoRoute = CatalogoRouteImport.update({
@@ -37,6 +52,11 @@ const ContaRoute = ContaRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeusDadosRoute = MeusDadosRouteImport.update({
+  id: '/meus-dados',
+  path: '/meus-dados',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PedidosRoute = PedidosRouteImport.update({
@@ -59,91 +79,142 @@ const TermosRoute = TermosRouteImport.update({
   path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisitaRoute = VisitaRouteImport.update({
+  id: '/visita',
+  path: '/visita',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedMecanicoRoute = AuthenticatedMecanicoRouteImport.update({
+  id: '/mecanico',
+  path: '/mecanico',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const PedidoTokenRoute = PedidoTokenRouteImport.update({
   id: '/pedido/$token',
   path: '/pedido/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VisitaTokenRoute = VisitaTokenRouteImport.update({
+  id: '/$token',
+  path: '/$token',
+  getParentRoute: () => VisitaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/conta': typeof ContaRoute
   '/cookies': typeof CookiesRoute
+  '/meus-dados': typeof MeusDadosRoute
   '/pedidos': typeof PedidosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
+  '/visita': typeof VisitaRouteWithChildren
+  '/mecanico': typeof AuthenticatedMecanicoRoute
   '/pedido/$token': typeof PedidoTokenRoute
+  '/visita/$token': typeof VisitaTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/conta': typeof ContaRoute
   '/cookies': typeof CookiesRoute
+  '/meus-dados': typeof MeusDadosRoute
   '/pedidos': typeof PedidosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
+  '/visita': typeof VisitaRouteWithChildren
+  '/mecanico': typeof AuthenticatedMecanicoRoute
   '/pedido/$token': typeof PedidoTokenRoute
+  '/visita/$token': typeof VisitaTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
   '/catalogo': typeof CatalogoRoute
   '/conta': typeof ContaRoute
   '/cookies': typeof CookiesRoute
+  '/meus-dados': typeof MeusDadosRoute
   '/pedidos': typeof PedidosRoute
   '/privacidade': typeof PrivacidadeRoute
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
+  '/visita': typeof VisitaRouteWithChildren
+  '/_authenticated/mecanico': typeof AuthenticatedMecanicoRoute
   '/pedido/$token': typeof PedidoTokenRoute
+  '/visita/$token': typeof VisitaTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/catalogo'
     | '/conta'
     | '/cookies'
+    | '/meus-dados'
     | '/pedidos'
     | '/privacidade'
     | '/solicitar'
     | '/termos'
+    | '/visita'
+    | '/mecanico'
     | '/pedido/$token'
+    | '/visita/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/auth'
     | '/catalogo'
     | '/conta'
     | '/cookies'
+    | '/meus-dados'
     | '/pedidos'
     | '/privacidade'
     | '/solicitar'
     | '/termos'
+    | '/visita'
+    | '/mecanico'
     | '/pedido/$token'
+    | '/visita/$token'
   id:
     | '__root__'
     | '/'
+    | '/_authenticated'
+    | '/auth'
     | '/catalogo'
     | '/conta'
     | '/cookies'
+    | '/meus-dados'
     | '/pedidos'
     | '/privacidade'
     | '/solicitar'
     | '/termos'
+    | '/visita'
+    | '/_authenticated/mecanico'
     | '/pedido/$token'
+    | '/visita/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
   CatalogoRoute: typeof CatalogoRoute
   ContaRoute: typeof ContaRoute
   CookiesRoute: typeof CookiesRoute
+  MeusDadosRoute: typeof MeusDadosRoute
   PedidosRoute: typeof PedidosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   SolicitarRoute: typeof SolicitarRoute
   TermosRoute: typeof TermosRoute
+  VisitaRoute: typeof VisitaRouteWithChildren
   PedidoTokenRoute: typeof PedidoTokenRoute
 }
 
@@ -154,6 +225,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogo': {
@@ -175,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meus-dados': {
+      id: '/meus-dados'
+      path: '/meus-dados'
+      fullPath: '/meus-dados'
+      preLoaderRoute: typeof MeusDadosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pedidos': {
@@ -205,6 +297,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/visita': {
+      id: '/visita'
+      path: '/visita'
+      fullPath: '/visita'
+      preLoaderRoute: typeof VisitaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/mecanico': {
+      id: '/_authenticated/mecanico'
+      path: '/mecanico'
+      fullPath: '/mecanico'
+      preLoaderRoute: typeof AuthenticatedMecanicoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/pedido/$token': {
       id: '/pedido/$token'
       path: '/pedido/$token'
@@ -212,18 +318,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PedidoTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/visita/$token': {
+      id: '/visita/$token'
+      path: '/$token'
+      fullPath: '/visita/$token'
+      preLoaderRoute: typeof VisitaTokenRouteImport
+      parentRoute: typeof VisitaRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedMecanicoRoute: typeof AuthenticatedMecanicoRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedMecanicoRoute: AuthenticatedMecanicoRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface VisitaRouteChildren {
+  VisitaTokenRoute: typeof VisitaTokenRoute
+}
+
+const VisitaRouteChildren: VisitaRouteChildren = {
+  VisitaTokenRoute: VisitaTokenRoute,
+}
+
+const VisitaRouteWithChildren =
+  VisitaRoute._addFileChildren(VisitaRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
   CatalogoRoute: CatalogoRoute,
   ContaRoute: ContaRoute,
   CookiesRoute: CookiesRoute,
+  MeusDadosRoute: MeusDadosRoute,
   PedidosRoute: PedidosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   SolicitarRoute: SolicitarRoute,
   TermosRoute: TermosRoute,
+  VisitaRoute: VisitaRouteWithChildren,
   PedidoTokenRoute: PedidoTokenRoute,
 }
 export const routeTree = rootRouteImport
