@@ -38,6 +38,7 @@ function AuthPage() {
     if (error) return toast.error(error.message === "Invalid login credentials" ? "E-mail ou senha incorretos" : error.message);
     if (mode === "cadastrar") return toast.success("Conta criada! Confira seu e-mail para confirmar.");
     navigate({ to: "/conta" });
+    return undefined;
   }
 
   async function google() {
