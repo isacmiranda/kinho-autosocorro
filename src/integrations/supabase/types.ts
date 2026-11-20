@@ -760,6 +760,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_assign_order: {
+        Args: { _mechanic_id: string; _order_id: string }
+        Returns: undefined
+      }
+      admin_set_mechanic_status: {
+        Args: {
+          _mechanic_id: string
+          _status: Database["public"]["Enums"]["mechanic_reg_status"]
+        }
+        Returns: undefined
+      }
       count_available_mechanics: { Args: never; Returns: number }
       current_mechanic_id: { Args: never; Returns: string }
       dispatch_order: { Args: { _order_id: string }; Returns: string }

@@ -62,7 +62,9 @@ function Page() {
           <h2 className="text-lg">Atalhos</h2>
           <Link to="/visita" className={link}>Agendar visita técnica</Link>
           <Link to="/pedidos" className={link}>Meus pedidos</Link>
+          {isAdmin && <Link to="/admin" className={link}>Painel administrativo</Link>}
           {isMechanic && <Link to="/mecanico" className={link}>Painel do mecânico</Link>}
+          {user && !isMechanic && !isAdmin && <Link to="/mecanico" className={link}>Seja mecânico parceiro</Link>}
         </section>
         <section className="space-y-2">
           <h2 className="text-lg">Privacidade</h2>

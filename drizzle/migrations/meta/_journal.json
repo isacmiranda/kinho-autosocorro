@@ -29,6 +29,13 @@
       "when": 1795088648512,
       "tag": "0003_mechanic_availability_fn",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795144604762,
+      "tag": "0004_admin_panel_functions",
+      "breakpoints": true
     }
   ]
 }

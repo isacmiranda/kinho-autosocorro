@@ -53,7 +53,16 @@ function Page() {
     ]);
     setOffers(o.data ?? []); setOrders(a.data ?? []); setVisits(v.data ?? []);
   }, []);
-  useEffect(() => { load(); const t = setInterval(load, 15_000); return () => clearInterval(t); }, [load]);
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 15_000);
+    const channel = supabase
+      .channel(`mecanico-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "dispatch_offers" }, () => { toast("Novo chamado disponível!"); load(); })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => load())
+      .subscribe();
+    return () => { clearInterval(t); supabase.removeChannel(channel); };
+  }, [load]);
 
   if (mech === undefined) return <main className="p-6">Carregando…</main>;
   if (!mech) return <Register onDone={load} />;
@@ -74,6 +83,12 @@ function Page() {
     const n = NEXT[o.status]; if (!n) return;
     const { error } = await supabase.from("orders").update({ status: n[0], ...(n[0] === "concluido" ? { concluido_em: new Date().toISOString() } : {}) }).eq("id", o.id);
     if (error) toast.error("Erro ao atualizar"); else load();
+  }
+
+  async function markPaid(o: Order) {
+    if (!confirm(`Confirmar que recebeu ${formatBRL(o.total)} do cliente?`)) return;
+    const { error } = await supabase.from("orders").update({ status_pagamento: "pago" }).eq("id", o.id);
+    if (error) toast.error("Não foi possível confirmar"); else { toast.success("Pagamento confirmado"); load(); }
   }
 
   const active = orders.filter((o) => NEXT[o.status]);
@@ -98,7 +113,7 @@ function Page() {
         </section>
         <section className="space-y-2"><h2 className="text-lg">Em andamento</h2>
           {active.length === 0 && <p className="text-muted-foreground">Nada em andamento.</p>}
-          {active.map((o) => <OrderCard key={o.id} o={o} onAdvance={() => advance(o)} />)}
+          {active.map((o) => <OrderCard key={o.id} o={o} onAdvance={() => advance(o)} onPaid={() => markPaid(o)} />)}
         </section>
         <section className="space-y-2"><h2 className="text-lg">Visitas técnicas</h2>
           {visits.length === 0 && <p className="text-muted-foreground">Nenhuma visita atribuída.</p>}
@@ -114,7 +129,7 @@ function Page() {
   );
 }
 
-function OrderCard({ o, onAdvance }: { o: Order; onAdvance: () => void }) {
+function OrderCard({ o, onAdvance, onPaid }: { o: Order; onAdvance: () => void; onPaid: () => void }) {
   const dest = o.lat && o.lng ? `${o.lat},${o.lng}` : encodeURIComponent(o.endereco ?? "");
   const v = o.veiculo as Record<string, string>;
   const tel = o.customer_telefone.replace(/\D/g, "");
@@ -130,6 +145,7 @@ function OrderCard({ o, onAdvance }: { o: Order; onAdvance: () => void }) {
         <a className="tap rounded-xl border border-border py-2 text-center" href={`https://waze.com/ul?${o.lat ? "ll=" + dest : "q=" + dest}&navigate=yes`} target="_blank" rel="noreferrer">Waze</a>
         <a className="tap rounded-xl border border-border py-2 text-center" href={`https://wa.me/${tel}`} target="_blank" rel="noreferrer">WhatsApp</a>
       </div>
+      {o.status_pagamento !== "pago" && <Button variant="outline" className="w-full" onClick={onPaid}>Recebi o pagamento</Button>}
       <Button className="w-full" onClick={onAdvance}>{NEXT[o.status]?.[1]}</Button>
     </div>
   );

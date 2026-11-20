@@ -21,6 +21,7 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as SolicitarRouteImport } from './routes/solicitar'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VisitaRouteImport } from './routes/visita'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedMecanicoRouteImport } from './routes/_authenticated/mecanico'
 import { Route as PedidoTokenRouteImport } from './routes/pedido.$token'
 import { Route as VisitaTokenRouteImport } from './routes/visita.$token'
@@ -84,6 +85,11 @@ const VisitaRoute = VisitaRouteImport.update({
   path: '/visita',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMecanicoRoute = AuthenticatedMecanicoRouteImport.update({
   id: '/mecanico',
   path: '/mecanico',
@@ -112,6 +118,7 @@ export interface FileRoutesByFullPath {
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
   '/visita': typeof VisitaRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRoute
   '/mecanico': typeof AuthenticatedMecanicoRoute
   '/pedido/$token': typeof PedidoTokenRoute
   '/visita/$token': typeof VisitaTokenRoute
@@ -128,6 +135,7 @@ export interface FileRoutesByTo {
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
   '/visita': typeof VisitaRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRoute
   '/mecanico': typeof AuthenticatedMecanicoRoute
   '/pedido/$token': typeof PedidoTokenRoute
   '/visita/$token': typeof VisitaTokenRoute
@@ -146,6 +154,7 @@ export interface FileRoutesById {
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
   '/visita': typeof VisitaRouteWithChildren
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/mecanico': typeof AuthenticatedMecanicoRoute
   '/pedido/$token': typeof PedidoTokenRoute
   '/visita/$token': typeof VisitaTokenRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/solicitar'
     | '/termos'
     | '/visita'
+    | '/admin'
     | '/mecanico'
     | '/pedido/$token'
     | '/visita/$token'
@@ -180,6 +190,7 @@ export interface FileRouteTypes {
     | '/solicitar'
     | '/termos'
     | '/visita'
+    | '/admin'
     | '/mecanico'
     | '/pedido/$token'
     | '/visita/$token'
@@ -197,6 +208,7 @@ export interface FileRouteTypes {
     | '/solicitar'
     | '/termos'
     | '/visita'
+    | '/_authenticated/admin'
     | '/_authenticated/mecanico'
     | '/pedido/$token'
     | '/visita/$token'
@@ -304,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VisitaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mecanico': {
       id: '/_authenticated/mecanico'
       path: '/mecanico'
@@ -329,10 +348,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedMecanicoRoute: typeof AuthenticatedMecanicoRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedMecanicoRoute: AuthenticatedMecanicoRoute,
 }
 
