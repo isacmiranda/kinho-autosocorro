@@ -33,10 +33,10 @@ export function AdminSettings() {
   async function save() {
     if (!f) return;
     for (const [k, v] of [["Locomoção", f.locomocao_padrao], ["Instalação", f.instalacao_padrao]] as const) {
-      if (Number.isNaN(num(v)) || num(v) < 0) return toast.error(`${k}: valor inválido`);
+      if (Number.isNaN(num(v)) || num(v) < 0) { toast.error(`${k}: valor inválido`); return; }
     }
-    if (f.visita_tecnica_valor && (Number.isNaN(num(f.visita_tecnica_valor)) || num(f.visita_tecnica_valor) < 0)) return toast.error("Visita técnica: valor inválido");
-    if (!f.pix_chave.trim() || !f.pix_beneficiario.trim()) return toast.error("Informe a chave Pix e o beneficiário");
+    if (f.visita_tecnica_valor && (Number.isNaN(num(f.visita_tecnica_valor)) || num(f.visita_tecnica_valor) < 0)) { toast.error("Visita técnica: valor inválido"); return; }
+    if (!f.pix_chave.trim() || !f.pix_beneficiario.trim()) { toast.error("Informe a chave Pix e o beneficiário"); return; }
     setSaving(true);
     const updates: [string, Json][] = [
       ["whatsapp_plantao", f.whatsapp_plantao.replace(/\D/g, "")],

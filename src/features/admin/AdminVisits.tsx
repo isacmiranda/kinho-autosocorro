@@ -32,7 +32,7 @@ function VisitRow({ v, approved, onChange }: { v: Visit; approved: Mechanic[]; o
   }
   function agendar() {
     const n = valor.trim() === "" ? null : Number(valor.replace(",", "."));
-    if (n !== null && (Number.isNaN(n) || n < 0)) return toast.error("Valor inválido");
+    if (n !== null && (Number.isNaN(n) || n < 0)) { toast.error("Valor inválido"); return; }
     update({ mechanic_id: mech || null, valor_visita: n, status: mech && ["recebida", "em_triagem"].includes(v.status) ? "agendada" : v.status }, "Visita atualizada");
   }
   return (

@@ -37,7 +37,7 @@ function ServiceRow({ s, onSaved }: { s: Service; onSaved: () => void }) {
   const dirty = preco !== (s.preco_base === null ? "" : String(s.preco_base)) || ativo !== s.ativo;
   async function save() {
     const valor = preco.trim() === "" ? null : Number(preco.replace(",", "."));
-    if (valor !== null && (Number.isNaN(valor) || valor < 0)) return toast.error("Preço inválido");
+    if (valor !== null && (Number.isNaN(valor) || valor < 0)) { toast.error("Preço inválido"); return; }
     const { error } = await supabase.from("services").update({ preco_base: valor, ativo }).eq("id", s.id);
     if (error) toast.error("Não foi possível salvar"); else { toast.success(`${s.nome} atualizado`); onSaved(); }
   }

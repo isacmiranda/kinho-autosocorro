@@ -53,7 +53,7 @@ function OrderRow({ o, approved, mechName, onChange }: { o: Order; approved: Mec
   async function verComprovante() {
     if (!o.comprovante_path) return;
     const { data, error } = await supabase.storage.from("pedidos").createSignedUrl(o.comprovante_path, 300);
-    if (error || !data) return toast.error("Não foi possível abrir o comprovante");
+    if (error || !data) { toast.error("Não foi possível abrir o comprovante"); return; }
     window.open(data.signedUrl, "_blank", "noopener");
   }
 
