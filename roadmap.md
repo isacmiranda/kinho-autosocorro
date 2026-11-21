@@ -5,6 +5,8 @@
 - [x] Páginas legais + /meus-dados
 - [x] Visita técnica + laudo/orçamento
 - [x] Login + painel do mecânico
+- [x] Logo original restaurada (app, aba e ícone do celular)
+- [x] Dados reais de contato e Pix conferidos
 - [ ] Painel administrativo (/admin) — admin: isac.rodrigues95@gmail.com
 - [ ] Confirmação de pagamento Pix (admin e mecânico)
 - [ ] Atualização instantânea nos painéis

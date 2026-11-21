@@ -1,4 +1,4 @@
-import logo from "@/assets/kinho-mecanica-logo.png.asset.json";
+import logo from "@/assets/kinho-logo.png.asset.json";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className }: { className?: string }) {

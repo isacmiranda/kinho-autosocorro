@@ -41,6 +41,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Socorro de bateria no local 24 horas em São Paulo. Carga e troca de bateria, acompanhe o mecânico ao vivo e pague por Pix." },
       { property: "og:title", content: "Kinho Mecânica 24h | Bateria no local" },
       { property: "og:description", content: "Bateria arriou? Peça socorro agora e acompanhe o mecânico ao vivo." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   loader: ({ context }) =>
