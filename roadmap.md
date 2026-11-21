@@ -10,3 +10,6 @@
 - [ ] Painel administrativo (/admin) — admin: isac.rodrigues95@gmail.com
 - [ ] Confirmação de pagamento Pix (admin e mecânico)
 - [ ] Atualização instantânea nos painéis
+- [ ] Aviso por e-mail ao admin quando chegar pedido novo
+- [ ] Dados da empresa nas páginas legais (aguardando razão social/CNPJ/e-mail)
+- [ ] Cadastrar mecânicos reais (aguardando lista)
