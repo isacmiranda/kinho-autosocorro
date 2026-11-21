@@ -764,6 +764,16 @@ export type Database = {
         Args: { _mechanic_id: string; _order_id: string }
         Returns: undefined
       }
+      admin_create_mechanic: {
+        Args: {
+          _email: string
+          _equipamento?: string
+          _nome: string
+          _regiao?: string
+          _telefone: string
+        }
+        Returns: string
+      }
       admin_set_mechanic_status: {
         Args: {
           _mechanic_id: string
@@ -771,6 +781,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      claim_my_mechanic: { Args: never; Returns: string }
       count_available_mechanics: { Args: never; Returns: number }
       current_mechanic_id: { Args: never; Returns: string }
       dispatch_order: { Args: { _order_id: string }; Returns: string }

@@ -13,6 +13,8 @@ export function useSession() {
     const load = async (u: User | null) => {
       setUser(u);
       if (u) {
+        // Links a mechanic profile the admin pre-registered with this (confirmed) email.
+        await supabase.rpc("claim_my_mechanic").then(() => undefined, () => undefined);
         const { data } = await supabase.from("user_roles").select("role").eq("user_id", u.id);
         if (alive) setRoles((data ?? []).map((r) => r.role as Role));
       } else setRoles([]);

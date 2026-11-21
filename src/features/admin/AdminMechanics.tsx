@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { whatsappLink } from "@/lib/format";
@@ -17,10 +20,11 @@ export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[];
   }
   const order: RegStatus[] = ["pendente", "aprovado", "bloqueado", "reprovado"];
   const sorted = [...mechanics].sort((a, b) => order.indexOf(a.status_cadastro) - order.indexOf(b.status_cadastro));
-  if (sorted.length === 0) return <p className="text-sm text-muted-foreground">Nenhum mecânico cadastrado ainda.</p>;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Novos mecânicos se cadastram em Conta → Entrar → “Seja mecânico parceiro”. Aprove aqui para liberar o painel deles.</p>
+      <NewMechanicForm onCreated={onChange} />
+      <p className="text-sm text-muted-foreground">O mecânico cadastrado entra em Conta → Entrar com o mesmo e-mail, pelo Google ou criando uma senha, e o painel dele é liberado na hora. Quem se cadastrar sozinho em “Seja mecânico parceiro” aparece aqui para aprovação.</p>
+      {sorted.length === 0 && <p className="text-sm text-muted-foreground">Nenhum mecânico cadastrado ainda.</p>}
       {sorted.map((m) => (
         <Card key={m.id} className={m.status_cadastro === "pendente" ? "border-primary" : undefined}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,5 +47,50 @@ export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[];
         </Card>
       ))}
     </div>
+  );
+}
+
+const EMPTY = { nome: "", telefone: "", email: "", regiao: "", equipamento: "" };
+
+function NewMechanicForm({ onCreated }: { onCreated: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState(EMPTY);
+  const [saving, setSaving] = useState(false);
+  if (!open) return <Button className="w-full" onClick={() => setOpen(true)}>Cadastrar mecânico</Button>;
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (f.nome.trim().length < 2) { toast.error("Informe o nome"); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) { toast.error("Informe um e-mail válido"); return; }
+    if (f.telefone.replace(/\D/g, "").length < 10) { toast.error("Informe o telefone com DDD"); return; }
+    setSaving(true);
+    const { error } = await supabase.rpc("admin_create_mechanic", {
+      _nome: f.nome, _telefone: f.telefone, _email: f.email, _regiao: f.regiao, _equipamento: f.equipamento,
+    });
+    setSaving(false);
+    if (error) { toast.error("Não foi possível cadastrar o mecânico"); return; }
+    toast.success(`${f.nome.trim()} cadastrado. Peça para ele entrar com ${f.email.trim()}.`);
+    setF(EMPTY); setOpen(false); onCreated();
+  }
+  const field = (k: keyof typeof EMPTY, label: string, props: React.ComponentProps<typeof Input> = {}) => (
+    <div className="space-y-1">
+      <Label htmlFor={`mec-${k}`}>{label}</Label>
+      <Input id={`mec-${k}`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} {...props} />
+    </div>
+  );
+  return (
+    <Card>
+      <form onSubmit={save} className="space-y-3">
+        <h3 className="text-base">Novo mecânico</h3>
+        {field("nome", "Nome completo", { autoComplete: "off" })}
+        {field("telefone", "Telefone / WhatsApp com DDD", { inputMode: "tel" })}
+        {field("email", "E-mail que ele vai usar para entrar", { type: "email", inputMode: "email" })}
+        {field("regiao", "Região de atendimento (opcional)")}
+        {field("equipamento", "Equipamento / veículo (opcional)")}
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" onClick={() => { setOpen(false); setF(EMPTY); }}>Cancelar</Button>
+          <Button type="submit" disabled={saving}>{saving ? "Salvando…" : "Cadastrar"}</Button>
+        </div>
+      </form>
+    </Card>
   );
 }

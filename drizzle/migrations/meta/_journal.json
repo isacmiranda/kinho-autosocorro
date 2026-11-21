@@ -36,6 +36,13 @@
       "when": 1795144604762,
       "tag": "0004_admin_panel_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795273352435,
+      "tag": "0005_admin_cadastra_mecanicos",
+      "breakpoints": true
     }
   ]
 }

@@ -43,6 +43,7 @@ function Page() {
 
   const load = useCallback(async () => {
     const { data: u } = await supabase.auth.getUser();
+    await supabase.rpc("claim_my_mechanic");
     const { data: m } = await supabase.from("mechanics").select("*").eq("user_id", u.user!.id).maybeSingle();
     setMech(m);
     if (!m) return;
