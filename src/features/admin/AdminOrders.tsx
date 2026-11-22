@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { formatBRL, formatDateTime, orderNumber, whatsappLink } from "@/lib/format";
 import { PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/features/orders/types";
@@ -27,6 +30,7 @@ export function AdminOrders({ orders, mechanics, onChange }: { orders: Order[]; 
 
   return (
     <div className="space-y-3">
+      <NewOrderForm onCreated={onChange} />
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
         {([["fila", `Aguardando (${counts.fila})`], ["andamento", `Em andamento (${counts.andamento})`], ["pagamento", `A receber (${counts.pagamento})`], ["todos", "Todos"]] as const).map(([k, l]) => (
           <Button key={k} size="sm" variant={filter === k ? "default" : "outline"} onClick={() => setFilter(k)} className="shrink-0">{l}</Button>
@@ -41,6 +45,7 @@ export function AdminOrders({ orders, mechanics, onChange }: { orders: Order[]; 
 function OrderRow({ o, approved, mechName, onChange }: { o: Order; approved: Mechanic[]; mechName: string; onChange: () => void }) {
   const [mech, setMech] = useState("");
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const v = (o.veiculo ?? {}) as Record<string, string>;
 
   async function run(fn: () => PromiseLike<{ error: { message: string } | null }>, ok: string) {
@@ -99,7 +104,102 @@ function OrderRow({ o, approved, mechName, onChange }: { o: Order; approved: Mec
             run(() => supabase.from("orders").update({ status: "cancelado", ...(o.status_pagamento !== "pago" ? { status_pagamento: "cancelado" as const } : {}) }).eq("id", o.id), "Chamado cancelado");
           }}>Cancelar</Button>
         )}
+        <Button variant="outline" onClick={() => setEditing(!editing)}>Editar</Button>
+        <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => {
+          if (!confirm(`Excluir de vez o chamado ${orderNumber(o.numero)}? Não dá para desfazer.`)) return;
+          run(() => supabase.rpc("admin_delete_order", { _id: o.id }), "Chamado excluído");
+        }}>Excluir</Button>
       </div>
+      {editing && <EditOrderForm o={o} onDone={() => { setEditing(false); onChange(); }} />}
+    </Card>
+  );
+}
+
+type OrderStatus = Database["public"]["Enums"]["order_status"];
+type PayMethod = Database["public"]["Enums"]["payment_method"];
+
+function EditOrderForm({ o, onDone }: { o: Order; onDone: () => void }) {
+  const [f, setF] = useState({ customer_nome: o.customer_nome, customer_telefone: o.customer_telefone, endereco: o.endereco ?? "", descricao_problema: o.descricao_problema ?? "", total: String(o.total), status: o.status as OrderStatus, forma_pagamento: o.forma_pagamento as PayMethod });
+  const [saving, setSaving] = useState(false);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const total = Number(f.total.replace(",", "."));
+    if (!Number.isFinite(total) || total < 0) { toast.error("Valor inválido"); return; }
+    setSaving(true);
+    const { error } = await supabase.from("orders").update({ ...f, total, endereco: f.endereco || null, descricao_problema: f.descricao_problema || null }).eq("id", o.id);
+    setSaving(false);
+    if (error) { toast.error("Não foi possível salvar"); return; }
+    toast.success("Chamado atualizado"); onDone();
+  }
+  return (
+    <form onSubmit={save} className="space-y-2 border-t border-border pt-3">
+      <OrderFields f={f} setF={setF} />
+      <div className="space-y-1">
+        <Label htmlFor={`st-${o.id}`}>Situação</Label>
+        <select id={`st-${o.id}`} className={selectCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as OrderStatus })}>
+          {(Object.keys(STATUS_LABEL) as OrderStatus[]).map((k) => <option key={k} value={k}>{STATUS_LABEL[k]}</option>)}
+        </select>
+      </div>
+      <Button type="submit" className="w-full" disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
+    </form>
+  );
+}
+
+type Fields = { customer_nome: string; customer_telefone: string; endereco: string; descricao_problema: string; total: string; forma_pagamento: PayMethod };
+
+function OrderFields<T extends Fields>({ f, setF }: { f: T; setF: (v: T) => void }) {
+  const txt: [keyof Fields, string][] = [["customer_nome", "Nome do cliente"], ["customer_telefone", "Telefone / WhatsApp"], ["endereco", "Endereço"], ["descricao_problema", "Problema"], ["total", "Valor total (R$)"]];
+  return (
+    <>
+      {txt.map(([k, l]) => (
+        <div key={k} className="space-y-1">
+          <Label htmlFor={`of-${k}`}>{l}</Label>
+          <Input id={`of-${k}`} value={f[k]} inputMode={k === "total" ? "decimal" : k === "customer_telefone" ? "tel" : undefined} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+        </div>
+      ))}
+      <div className="space-y-1">
+        <Label htmlFor="of-pay">Pagamento</Label>
+        <select id="of-pay" className={selectCls} value={f.forma_pagamento} onChange={(e) => setF({ ...f, forma_pagamento: e.target.value as PayMethod })}>
+          {(Object.keys(PAYMENT_LABEL) as PayMethod[]).map((k) => <option key={k} value={k}>{PAYMENT_LABEL[k]}</option>)}
+        </select>
+      </div>
+    </>
+  );
+}
+
+const EMPTY_ORDER = { customer_nome: "", customer_telefone: "", endereco: "", descricao_problema: "", total: "", forma_pagamento: "pix" as PayMethod, veiculo: "" };
+
+function NewOrderForm({ onCreated }: { onCreated: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState(EMPTY_ORDER);
+  const [saving, setSaving] = useState(false);
+  if (!open) return <Button className="w-full" onClick={() => setOpen(true)}>Novo chamado</Button>;
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (f.customer_nome.trim().length < 2) { toast.error("Informe o nome do cliente"); return; }
+    if (f.customer_telefone.replace(/\D/g, "").length < 10) { toast.error("Informe o telefone com DDD"); return; }
+    const total = Number((f.total || "0").replace(",", "."));
+    if (!Number.isFinite(total) || total < 0) { toast.error("Valor inválido"); return; }
+    setSaving(true);
+    const { error } = await supabase.rpc("admin_create_order", { _nome: f.customer_nome, _telefone: f.customer_telefone, _veiculo: { modelo: f.veiculo }, _endereco: f.endereco, _problema: f.descricao_problema, _total: total, _forma: f.forma_pagamento });
+    setSaving(false);
+    if (error) { toast.error("Não foi possível criar o chamado"); return; }
+    toast.success("Chamado criado. Atribua um mecânico na fila."); setF(EMPTY_ORDER); setOpen(false); onCreated();
+  }
+  return (
+    <Card>
+      <form onSubmit={save} className="space-y-2">
+        <h3 className="text-base">Novo chamado</h3>
+        <OrderFields f={f} setF={setF} />
+        <div className="space-y-1">
+          <Label htmlFor="of-veic">Veículo (modelo / placa)</Label>
+          <Input id="of-veic" value={f.veiculo} onChange={(e) => setF({ ...f, veiculo: e.target.value })} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" onClick={() => { setOpen(false); setF(EMPTY_ORDER); }}>Cancelar</Button>
+          <Button type="submit" disabled={saving}>{saving ? "Salvando…" : "Criar"}</Button>
+        </div>
+      </form>
     </Card>
   );
 }

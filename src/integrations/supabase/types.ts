@@ -774,10 +774,35 @@ export type Database = {
         }
         Returns: string
       }
+      admin_create_order: {
+        Args: {
+          _endereco: string
+          _forma: Database["public"]["Enums"]["payment_method"]
+          _nome: string
+          _problema: string
+          _telefone: string
+          _total: number
+          _veiculo: Json
+        }
+        Returns: string
+      }
+      admin_delete_mechanic: { Args: { _id: string }; Returns: undefined }
+      admin_delete_order: { Args: { _id: string }; Returns: undefined }
       admin_set_mechanic_status: {
         Args: {
           _mechanic_id: string
           _status: Database["public"]["Enums"]["mechanic_reg_status"]
+        }
+        Returns: undefined
+      }
+      admin_update_mechanic: {
+        Args: {
+          _email: string
+          _equipamento: string
+          _id: string
+          _nome: string
+          _regiao: string
+          _telefone: string
         }
         Returns: undefined
       }

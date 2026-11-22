@@ -43,6 +43,13 @@
       "when": 1795273352435,
       "tag": "0005_admin_cadastra_mecanicos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795358368954,
+      "tag": "0006_admin_gestao_mecanicos_pedidos",
+      "breakpoints": true
     }
   ]
 }

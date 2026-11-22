@@ -18,6 +18,13 @@ export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[];
     if (error) toast.error("Não foi possível atualizar o cadastro");
     else { toast.success(`${m.nome}: ${REG_LABEL[s].toLowerCase()}`); onChange(); }
   }
+  const [editing, setEditing] = useState<string | null>(null);
+  async function remove(m: Mechanic) {
+    if (!confirm(`Excluir ${m.nome}? Os chamados antigos continuam salvos.`)) return;
+    const { error } = await supabase.rpc("admin_delete_mechanic", { _id: m.id });
+    if (error) toast.error("Não foi possível excluir");
+    else { toast.success(`${m.nome} excluído`); onChange(); }
+  }
   const order: RegStatus[] = ["pendente", "aprovado", "bloqueado", "reprovado"];
   const sorted = [...mechanics].sort((a, b) => order.indexOf(a.status_cadastro) - order.indexOf(b.status_cadastro));
   return (
@@ -40,10 +47,14 @@ export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[];
           <p>Nota {Number(m.rating_avg).toFixed(1)} · {m.rating_count} avaliações{!m.user_id && " · sem conta de acesso"}</p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {m.telefone && <a className="tap flex min-h-10 items-center justify-center rounded-xl border border-border font-semibold" href={whatsappLink(m.telefone.startsWith("55") ? m.telefone : "55" + m.telefone)} target="_blank" rel="noreferrer">WhatsApp</a>}
-            {m.status_cadastro !== "aprovado" && <Button onClick={() => setStatus(m, "aprovado")}>Aprovar</Button>}
+            {m.status_cadastro !== "aprovado" && <Button onClick={() => setStatus(m, "aprovado")}>{m.status_cadastro === "bloqueado" ? "Reativar" : "Aprovar"}</Button>}
             {m.status_cadastro === "pendente" && <Button variant="outline" onClick={() => setStatus(m, "reprovado")}>Reprovar</Button>}
-            {m.status_cadastro === "aprovado" && <Button variant="outline" className="text-destructive" onClick={() => { if (confirm(`Bloquear ${m.nome}?`)) setStatus(m, "bloqueado"); }}>Bloquear</Button>}
+            {m.status_cadastro === "aprovado" && <Button variant="outline" onClick={() => { if (confirm(`Pausar ${m.nome}? Ele deixa de receber chamados.`)) setStatus(m, "bloqueado"); }}>Pausar</Button>}
+            {m.status_cadastro === "bloqueado" && <Pill tone="danger">Pausado</Pill>}
+            <Button variant="outline" onClick={() => setEditing(editing === m.id ? null : m.id)}>Editar</Button>
+            <Button variant="outline" className="text-destructive" onClick={() => remove(m)}>Excluir</Button>
           </div>
+          {editing === m.id && <EditMechanicForm m={m} onDone={() => { setEditing(null); onChange(); }} />}
         </Card>
       ))}
     </div>
@@ -92,5 +103,30 @@ function NewMechanicForm({ onCreated }: { onCreated: () => void }) {
         </div>
       </form>
     </Card>
+  );
+}
+
+function EditMechanicForm({ m, onDone }: { m: Mechanic; onDone: () => void }) {
+  const [f, setF] = useState({ nome: m.nome, telefone: m.telefone ?? "", email: m.email ?? "", regiao: m.regiao ?? "", equipamento: m.equipamento ?? "" });
+  const [saving, setSaving] = useState(false);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    const { error } = await supabase.rpc("admin_update_mechanic", { _id: m.id, _nome: f.nome, _telefone: f.telefone, _email: f.email, _regiao: f.regiao, _equipamento: f.equipamento });
+    setSaving(false);
+    if (error) { toast.error("Não foi possível salvar"); return; }
+    toast.success("Cadastro atualizado"); onDone();
+  }
+  const labels: Record<keyof typeof f, string> = { nome: "Nome", telefone: "Telefone / WhatsApp", email: "E-mail", regiao: "Região", equipamento: "Equipamento" };
+  return (
+    <form onSubmit={save} className="space-y-2 border-t border-border pt-3">
+      {(Object.keys(labels) as (keyof typeof f)[]).map((k) => (
+        <div key={k} className="space-y-1">
+          <Label htmlFor={`ed-${m.id}-${k}`}>{labels[k]}</Label>
+          <Input id={`ed-${m.id}-${k}`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+        </div>
+      ))}
+      <Button type="submit" className="w-full" disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
+    </form>
   );
 }
