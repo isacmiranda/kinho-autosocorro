@@ -9,6 +9,7 @@ import { formatBRL, formatDateTime, orderNumber, whatsappLink } from "@/lib/form
 import { PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/features/orders/types";
 import { Card, Pill, selectCls, type Mechanic, type Order } from "./shared";
 import { isActive, isWaiting } from "./metrics";
+import { AiSummary } from "@/features/ai/AiSummary";
 
 type Filter = "fila" | "andamento" | "pagamento" | "todos";
 
@@ -76,6 +77,7 @@ function OrderRow({ o, approved, mechName, onChange }: { o: Order; approved: Mec
       <p>{v.marca} {v.modelo} {v.placa && `· ${v.placa}`}</p>
       <p className="text-muted-foreground">{o.endereco}{o.referencia && ` · ${o.referencia}`}</p>
       {o.descricao_problema && <p>{o.descricao_problema}</p>}
+      <AiSummary orderId={o.id} initial={o.ai_resumo} hasProblem={!!o.descricao_problema} />
       <p className="text-muted-foreground">
         {formatDateTime(o.created_at)} · {o.urgencia === "agendado" ? `Agendado ${formatDateTime(o.agendado_para)}` : "Imediato"} · Mecânico: {mechName}
       </p>

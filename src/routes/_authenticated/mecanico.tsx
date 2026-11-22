@@ -1,3 +1,4 @@
+import { AiSummary } from "@/features/ai/AiSummary";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -140,6 +141,7 @@ function OrderCard({ o, onAdvance, onPaid }: { o: Order; onAdvance: () => void; 
       <p>{v.marca} {v.modelo} {v.placa}</p>
       <p className="text-muted-foreground">{o.endereco} {o.referencia && "· " + o.referencia}</p>
       {o.descricao_problema && <p>{o.descricao_problema}</p>}
+      <AiSummary orderId={o.id} initial={o.ai_resumo} hasProblem={!!o.descricao_problema} />
       <p>Pagamento: {o.forma_pagamento} ({o.status_pagamento})</p>
       <div className="grid grid-cols-3 gap-2">
         <a className="tap rounded-xl border border-border py-2 text-center" href={`https://www.google.com/maps/dir/?api=1&destination=${dest}`} target="_blank" rel="noreferrer">Maps</a>

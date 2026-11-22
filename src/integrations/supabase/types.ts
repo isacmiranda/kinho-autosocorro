@@ -344,6 +344,7 @@ export type Database = {
         Row: {
           aceito_em: string | null
           agendado_para: string | null
+          ai_resumo: Json | null
           cep: string | null
           comprovante_path: string | null
           concluido_em: string | null
@@ -378,6 +379,7 @@ export type Database = {
         Insert: {
           aceito_em?: string | null
           agendado_para?: string | null
+          ai_resumo?: Json | null
           cep?: string | null
           comprovante_path?: string | null
           concluido_em?: string | null
@@ -412,6 +414,7 @@ export type Database = {
         Update: {
           aceito_em?: string | null
           agendado_para?: string | null
+          ai_resumo?: Json | null
           cep?: string | null
           comprovante_path?: string | null
           concluido_em?: string | null

@@ -389,8 +389,8 @@ function Solicitar() {
                   <Input id="placa" value={veiculo.placa} onChange={(e) => setVeiculo({ ...veiculo, placa: maskPlate(e.target.value) })} placeholder="ABC1D23" className="mt-1 h-12 bg-surface uppercase" autoCapitalize="characters" />
                 </div>
                 <div>
-                  <Label htmlFor="desc">O que aconteceu? (opcional)</Label>
-                  <Textarea id="desc" value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={800} placeholder="Ex.: o carro não liga, só faz um clique." className="mt-1 min-h-24 bg-surface" />
+                  <Label htmlFor="desc">Descreva o problema do veículo (opcional)</Label>
+                  <Textarea id="desc" value={descricao} onChange={(e) => setDescricao(e.target.value)} maxLength={800} placeholder="Ex.: o carro não liga, só faz um clique. Luz da bateria acendeu ontem. Tem cheiro de queimado?" className="mt-1 min-h-24 bg-surface" />
                 </div>
                 <label className="flex items-start gap-3 text-sm">
                   <Checkbox checked={salvarVeiculo} onCheckedChange={(v) => setSalvarVeiculo(v === true)} className="mt-0.5" />
