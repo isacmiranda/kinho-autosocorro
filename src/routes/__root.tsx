@@ -16,6 +16,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { BottomNav } from "@/components/app/BottomNav";
 import { CookieBanner } from "@/components/app/CookieBanner";
 import { Onboarding } from "@/components/app/Onboarding";
+import { InstallApp } from "@/components/app/InstallApp";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -129,9 +131,23 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if ((event === "SIGNED_IN" || event === "INITIAL_SESSION") && session?.user.app_metadata["provider"] === "google" && sessionStorage.getItem("kinho-google-login-pending") === "1") {
+        sessionStorage.removeItem("kinho-google-login-pending");
+        window.__lovableEvents?.track?.("project.auth_google_login", {});
+      }
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <InstallApp />
       <div className="mx-auto min-h-screen max-w-xl pb-28">
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />

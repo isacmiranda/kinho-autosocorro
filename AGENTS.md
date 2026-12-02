@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep vehicle photos in private storage; staff photo signing and AI generation must verify admin or assigned-mechanic access before privileged operations, because customer visibility alone is not staff authorization.
+- Use the generated AI Gateway SDK contracts for streamed multimodal summaries and persist only validated results, because incomplete responses must not appear as diagnoses.
+- Keep installability manifest-only and unlock call sounds through an explicit user gesture, because installation does not imply offline caching or background notifications.
+- Emit engagement events through the built-in Lovable tracking global at successful existing actions; use order and mechanic records for operational dashboard aggregates, because visitor telemetry and business totals are separate sources.

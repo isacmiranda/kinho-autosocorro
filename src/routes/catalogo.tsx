@@ -22,6 +22,8 @@ export const Route = createFileRoute("/catalogo")({
       { name: "description", content: "Baterias Moura, carga de bateria no local, acessórios e serviços de oficina sob orçamento." },
       { property: "og:title", content: "Catálogo Kinho Mecânica" },
       { property: "og:description", content: "Baterias, carga no local, acessórios e serviços de oficina." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   loader: ({ context }) =>

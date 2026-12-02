@@ -47,6 +47,8 @@ export const Route = createFileRoute("/solicitar")({
       { name: "description", content: "Peça socorro de bateria no local em 4 passos: itens, veículo e local, seus dados e pagamento." },
       { property: "og:title", content: "Pedir socorro agora | Kinho" },
       { property: "og:description", content: "Socorro de bateria no local 24 horas em São Paulo." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   loader: ({ context }) =>

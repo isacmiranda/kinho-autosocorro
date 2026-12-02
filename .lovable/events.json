@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.auth_google_login": {
+      "event_schema_version": 1,
+      "description": "Login Google confirmado após uma tentativa iniciada no app.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.mechanic_panel_activated": {
+      "event_schema_version": 1,
+      "description": "Mecânico aprovado acessou o painel pela primeira vez nesta sessão do navegador.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.mechanic_registered": {
+      "event_schema_version": 1,
+      "description": "Cadastro de mecânico concluído pelo administrador ou pelo próprio mecânico.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "enum": [
+              "admin",
+              "self"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

@@ -21,6 +21,7 @@ export interface PublicOrder {
   customer_nome: string;
   veiculo: { marca?: string; modelo?: string; placa?: string };
   descricao_problema: string | null;
+  fotos_urls: string[];
   endereco: string | null;
   forma_pagamento: PaymentMethod;
   status_pagamento: PaymentStatus;

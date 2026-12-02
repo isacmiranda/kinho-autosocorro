@@ -14,6 +14,10 @@ import { AdminCatalog } from "@/features/admin/AdminCatalog";
 import { AdminVisits } from "@/features/admin/AdminVisits";
 import { AdminPrivacy } from "@/features/admin/AdminPrivacy";
 import { AdminSettings } from "@/features/admin/AdminSettings";
+import { AdminAnalytics } from "@/features/admin/AdminAnalytics";
+import type { CategoryLine } from "@/features/admin/operational-metrics";
+import { useCallAlert } from "@/hooks/use-call-alert";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -48,6 +52,9 @@ function AdminPage() {
 }
 
 function Dashboard() {
+  const alert = useCallAlert();
+  const seenOrders = useRef<Map<string, string> | null>(null);
+  const [lines, setLines] = useState<CategoryLine[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [mechanics, setMechanics] = useState<Mechanic[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
@@ -58,15 +65,27 @@ function Dashboard() {
   const load = useCallback(async () => {
     const since = new Date(Date.now() - 62 * 86_400_000).toISOString();
     const [o, m, v, r] = await Promise.all([
-      supabase.from("orders").select("*").gte("created_at", since).order("created_at", { ascending: false }).limit(500),
+      supabase.from("orders").select("*, order_items(quantidade, valor_unitario, tipo, services(service_categories(nome)))").gte("created_at", since).order("created_at", { ascending: false }).order("id").range(0, 499),
       supabase.from("mechanics").select("*").order("nome"),
       supabase.from("technical_visits").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("data_requests").select("*").order("created_at", { ascending: false }).limit(100),
     ]);
-    if (o.error || m.error) toast.error("Não foi possível carregar todos os dados");
-    setOrders(o.data ?? []); setMechanics(m.data ?? []); setVisits(v.data ?? []); setRequests(r.data ?? []);
+    if (o.error || m.error) { toast.error("Não foi possível carregar todos os dados"); return; }
+    const all = [...(o.data ?? [])];
+    let page = 1;
+    let more = all.length === 500;
+    while (more) {
+      const next = await supabase.from("orders").select("*, order_items(quantidade, valor_unitario, tipo, services(service_categories(nome)))").gte("created_at", since).order("created_at", { ascending: false }).order("id").range(page * 500, page * 500 + 499);
+      if (next.error) { toast.error("Não foi possível carregar as estatísticas completas"); return; }
+      all.push(...(next.data ?? [])); more = next.data?.length === 500; page++;
+    }
+    const newCall = all.find((row) => seenOrders.current && (!seenOrders.current.has(row.id) || (row.status === "fila_admin" && seenOrders.current.get(row.id) !== "fila_admin")));
+    if (newCall) { toast(newCall.status === "fila_admin" ? `Chamado ${orderNumber(newCall.numero)} sem mecânico` : `Novo chamado ${orderNumber(newCall.numero)}`); alert.play(); }
+    seenOrders.current = new Map(all.map((row) => [row.id, row.status]));
+    setLines(all.flatMap((row) => row.order_items.length ? row.order_items.map((item) => ({ orderId: row.id, category: item.services?.service_categories?.nome ?? (item.tipo === "locomocao" ? "Deslocamento" : item.tipo === "instalacao" ? "Instalação" : "Outros"), amount: Number(item.valor_unitario) * item.quantidade })) : [{ orderId: row.id, category: "Chamados manuais", amount: Number(row.total) }]));
+    setOrders(all); setMechanics(m.data ?? []); setVisits(v.data ?? []); setRequests(r.data ?? []);
     setReady(true);
-  }, []);
+  }, [alert.play]);
 
   const loadRef = useRef(load);
   loadRef.current = load;
@@ -74,16 +93,9 @@ function Dashboard() {
     load();
     const channel = supabase
       .channel(`admin-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, (p) => {
-        const n = (p.new as Order).numero;
-        toast(`Novo chamado ${orderNumber(n)}`);
-        loadRef.current();
-      })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (p) => {
-        const row = p.new as Order;
-        if (row.status === "fila_admin") toast.warning(`Chamado ${orderNumber(row.numero)} sem mecânico — atribua manualmente`);
-        loadRef.current();
-      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => loadRef.current())
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, () => loadRef.current())
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "orders" }, () => loadRef.current())
       .on("postgres_changes", { event: "*", schema: "public", table: "mechanics" }, () => loadRef.current())
       .subscribe();
     const t = setInterval(() => loadRef.current(), 60_000);
@@ -100,6 +112,7 @@ function Dashboard() {
     <main className="pb-10">
       <PageHeader title="Painel administrativo" subtitle="Kinho Mecânica" />
       <div className="space-y-5 px-4">
+        {alert.control}
         <section aria-label="Resumo" className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <Stat label="Faturamento hoje" value={formatBRL(m.faturamentoHoje)} hint={`Mês: ${formatBRL(m.faturamentoMes)}`} />
           <Stat label="Chamados hoje" value={m.chamadosHoje} hint={`${m.concluidosHoje} concluídos`} />
@@ -107,9 +120,9 @@ function Dashboard() {
           <Stat label="Tempo até aceite" value={m.tempoMedioAceiteMin === null ? "—" : `${m.tempoMedioAceiteMin} min`} hint="Média dos últimos 60 dias" />
         </section>
         {m.fila > 0 && (
-          <button onClick={() => setTab("chamados")} className="tap w-full rounded-2xl border border-primary bg-surface p-4 text-left text-sm font-bold">
+          <Button variant="outline" onClick={() => setTab("chamados")} className="h-auto w-full whitespace-normal border-primary py-4 text-left text-sm font-bold">
             {m.fila} chamado(s) sem mecânico aguardando atribuição manual
-          </button>
+          </Button>
         )}
         {!ready ? <p className="text-sm text-muted-foreground">Carregando…</p> : (
           <Tabs value={tab} onValueChange={setTab}>
@@ -121,6 +134,7 @@ function Dashboard() {
                 <TabsTrigger value="catalogo">Preços</TabsTrigger>
                 <TabsTrigger value="lgpd">LGPD{openReq ? ` (${openReq})` : ""}</TabsTrigger>
                 <TabsTrigger value="config">Configurações</TabsTrigger>
+                <TabsTrigger value="estatisticas">Estatísticas</TabsTrigger>
               </TabsList>
             </div>
             <TabsContent value="chamados" className="mt-4"><AdminOrders orders={orders} mechanics={mechanics} onChange={load} /></TabsContent>
@@ -129,6 +143,7 @@ function Dashboard() {
             <TabsContent value="catalogo" className="mt-4"><AdminCatalog /></TabsContent>
             <TabsContent value="lgpd" className="mt-4"><AdminPrivacy requests={requests} onChange={load} /></TabsContent>
             <TabsContent value="config" className="mt-4"><AdminSettings /></TabsContent>
+            <TabsContent value="estatisticas" className="mt-4"><AdminAnalytics orders={orders} mechanics={mechanics} lines={lines} /></TabsContent>
           </Tabs>
         )}
       </div>

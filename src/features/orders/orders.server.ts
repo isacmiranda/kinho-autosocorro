@@ -151,6 +151,7 @@ export async function getOrderByToken(token: string): Promise<PublicOrder | null
     customer_nome: o.customer_nome,
     veiculo: (o.veiculo ?? {}) as PublicOrder["veiculo"],
     descricao_problema: o.descricao_problema,
+    fotos_urls: o.fotos.length ? (await supabaseAdmin.storage.from("pedidos").createSignedUrls(o.fotos, 900)).data?.flatMap((p) => p.signedUrl ? [p.signedUrl] : []) ?? [] : [],
     endereco: o.endereco,
     forma_pagamento: o.forma_pagamento,
     status_pagamento: o.status_pagamento,
@@ -171,7 +172,7 @@ export async function getOrderByToken(token: string): Promise<PublicOrder | null
       valor_unitario: Number(i.valor_unitario),
       tipo: i.tipo,
     })),
-    events: (events ?? []).map((e) => ({ status: e.status_para!, at: e.created_at })),
+    events: (events ?? []).flatMap((e) => e.status_para ? [{ status: e.status_para, at: e.created_at }] : []),
     mechanic,
     review: review ?? null,
   };

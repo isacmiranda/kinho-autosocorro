@@ -19,6 +19,7 @@ import { stripExifAndResize } from "@/lib/image";
 import { addLocalOrder } from "@/lib/local-store";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { PhotoGallery } from "@/components/app/PhotoGallery";
 
 export const Route = createFileRoute("/pedido/$token")({
   head: () => ({
@@ -123,6 +124,7 @@ function PedidoPage() {
           <PixBox token={token} total={order.total} numero={order.numero} hasProof={order.tem_comprovante} settings={settings} onDone={refresh} />
         )}
 
+        <PhotoGallery urls={order.fotos_urls} />
         <Receipt order={order} settings={settings} />
 
         {order.status === "concluido" && !order.review && <ReviewBox token={token} onDone={refresh} />}

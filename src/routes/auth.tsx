@@ -42,8 +42,9 @@ function AuthPage() {
   }
 
   async function google() {
+    sessionStorage.setItem("kinho-google-login-pending", "1");
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/conta" });
-    if (r && "error" in r && r.error) toast.error("Não foi possível entrar com Google");
+    if (r && "error" in r && r.error) { sessionStorage.removeItem("kinho-google-login-pending"); toast.error("Não foi possível entrar com Google"); }
   }
 
   return (

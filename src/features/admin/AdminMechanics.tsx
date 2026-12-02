@@ -79,6 +79,7 @@ function NewMechanicForm({ onCreated }: { onCreated: () => void }) {
     });
     setSaving(false);
     if (error) { toast.error("Não foi possível cadastrar o mecânico"); return; }
+    window.__lovableEvents?.track?.("project.mechanic_registered", { source: "admin" });
     toast.success(`${f.nome.trim()} cadastrado. Peça para ele entrar com ${f.email.trim()}.`);
     setF(EMPTY); setOpen(false); onCreated();
   }

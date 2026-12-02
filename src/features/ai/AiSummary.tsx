@@ -22,13 +22,13 @@ export function AiSummary({ orderId, initial, hasProblem }: { orderId: string; i
             if (res.resumo) setR(res.resumo); else setErr(res.error);
           } catch { setErr("Não foi possível gerar o resumo"); }
           setBusy(false);
-        }}>{busy ? "Analisando o relato…" : "Resumo com IA"}</Button>
+        }}>{busy ? "Analisando relato e fotos…" : "Resumo com IA"}</Button>
         {err && <p className="text-xs text-destructive">{err}</p>}
       </div>
     );
   }
   return (
-    <div className="space-y-1.5 rounded-xl border border-primary/50 bg-background p-3 text-sm">
+    <div className="space-y-1.5 border-l-2 border-primary py-2 pl-3 text-sm">
       <div className="flex items-center justify-between gap-2">
         <p className="font-bold text-primary">Dica da IA</p>
         <span className={r.urgencia === "alta" ? "text-xs font-bold text-destructive" : "text-xs text-muted-foreground"}>{URG[r.urgencia] ?? ""}</span>
@@ -37,6 +37,7 @@ export function AiSummary({ orderId, initial, hasProblem }: { orderId: string; i
       <p><span className="font-semibold">Causa provável:</span> {r.causa_provavel}</p>
       {r.ferramentas.length > 0 && <p><span className="font-semibold">Levar:</span> {r.ferramentas.join(", ")}</p>}
       {r.alertas && <p className="text-destructive">⚠ {r.alertas}</p>}
+      <p className="text-xs text-muted-foreground">Hipóteses da IA, sujeitas à avaliação presencial do mecânico.</p>
     </div>
   );
 }

@@ -13,3 +13,7 @@
 - [ ] Aviso por e-mail ao admin quando chegar pedido novo
 - [ ] Dados da empresa nas páginas legais (aguardando razão social/CNPJ/e-mail)
 - [ ] Cadastrar mecânicos reais (aguardando lista)
+- [ ] Integrar alertas sonoros e rotas no Admin e no painel do mecânico
+- [ ] Exibir fotos protegidas do chamado ao cliente e à equipe e analisá-las com IA
+- [ ] Estatísticas operacionais e eventos de cadastro, login Google e ativação do painel
+- [ ] Instalação na tela inicial do celular sem modo offline
