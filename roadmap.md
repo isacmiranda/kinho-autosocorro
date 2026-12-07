@@ -17,3 +17,4 @@
 - [ ] Exibir fotos protegidas do chamado ao cliente e à equipe e analisá-las com IA
 - [ ] Estatísticas operacionais e eventos de cadastro, login Google e ativação do painel
 - [ ] Instalação na tela inicial do celular sem modo offline
+- [x] Aba Cobrança no Admin: preços dos serviços e receita por mecânico

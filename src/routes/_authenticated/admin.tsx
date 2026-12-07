@@ -10,11 +10,11 @@ import { computeMetrics } from "@/features/admin/metrics";
 import { Stat, type DataRequest, type Mechanic, type Order, type Visit } from "@/features/admin/shared";
 import { AdminOrders } from "@/features/admin/AdminOrders";
 import { AdminMechanics } from "@/features/admin/AdminMechanics";
-import { AdminCatalog } from "@/features/admin/AdminCatalog";
 import { AdminVisits } from "@/features/admin/AdminVisits";
 import { AdminPrivacy } from "@/features/admin/AdminPrivacy";
 import { AdminSettings } from "@/features/admin/AdminSettings";
 import { AdminAnalytics } from "@/features/admin/AdminAnalytics";
+import { AdminBilling } from "@/features/admin/AdminBilling";
 import type { CategoryLine } from "@/features/admin/operational-metrics";
 import { useCallAlert } from "@/hooks/use-call-alert";
 import { Button } from "@/components/ui/button";
@@ -131,7 +131,7 @@ function Dashboard() {
                 <TabsTrigger value="chamados">Chamados</TabsTrigger>
                 <TabsTrigger value="mecanicos">Mecânicos{pendMech ? ` (${pendMech})` : ""}</TabsTrigger>
                 <TabsTrigger value="visitas">Visitas{newVisits ? ` (${newVisits})` : ""}</TabsTrigger>
-                <TabsTrigger value="catalogo">Preços</TabsTrigger>
+                <TabsTrigger value="catalogo">Cobrança</TabsTrigger>
                 <TabsTrigger value="lgpd">LGPD{openReq ? ` (${openReq})` : ""}</TabsTrigger>
                 <TabsTrigger value="config">Configurações</TabsTrigger>
                 <TabsTrigger value="estatisticas">Estatísticas</TabsTrigger>
@@ -140,7 +140,7 @@ function Dashboard() {
             <TabsContent value="chamados" className="mt-4"><AdminOrders orders={orders} mechanics={mechanics} onChange={load} /></TabsContent>
             <TabsContent value="mecanicos" className="mt-4"><AdminMechanics mechanics={mechanics} onChange={load} /></TabsContent>
             <TabsContent value="visitas" className="mt-4"><AdminVisits visits={visits} mechanics={mechanics} onChange={load} /></TabsContent>
-            <TabsContent value="catalogo" className="mt-4"><AdminCatalog /></TabsContent>
+            <TabsContent value="catalogo" className="mt-4"><AdminBilling orders={orders} mechanics={mechanics} lines={lines} /></TabsContent>
             <TabsContent value="lgpd" className="mt-4"><AdminPrivacy requests={requests} onChange={load} /></TabsContent>
             <TabsContent value="config" className="mt-4"><AdminSettings /></TabsContent>
             <TabsContent value="estatisticas" className="mt-4"><AdminAnalytics orders={orders} mechanics={mechanics} lines={lines} /></TabsContent>
