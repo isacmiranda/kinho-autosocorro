@@ -15,6 +15,12 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Pr
     console.error("getCatalog", error);
     throw new Error("Não foi possível carregar o catálogo");
   }
+  const imagePaths = (data ?? []).flatMap((c) => (c.services ?? []).flatMap((s) => s.imagem_url && !/^https?:\/\//.test(s.imagem_url) ? [s.imagem_url] : []));
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: signedImages } = imagePaths.length
+    ? await supabaseAdmin.storage.from("catalogo").createSignedUrls(imagePaths, 3600)
+    : { data: [] };
+  const signedByPath = new Map(signedImages.map((image) => [image.path, image.signedUrl]));
   return (data ?? []).map((c) => ({
     id: c.id,
     slug: c.slug,
@@ -34,7 +40,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Pr
         tipo: s.tipo,
         preco_base: s.preco_base === null ? null : Number(s.preco_base),
         permite_instalacao: s.permite_instalacao,
-        imagem_url: s.imagem_url,
+        imagem_url: s.imagem_url && !/^https?:\/\//.test(s.imagem_url) ? signedByPath.get(s.imagem_url) ?? null : s.imagem_url,
         ordem: s.ordem,
       })),
   }));
@@ -51,7 +57,6 @@ export const getPublicSettings = createServerFn({ method: "GET" }).handler(async
   const map = Object.fromEntries((data ?? []).map((r) => [r.chave, r.valor])) as Record<string, unknown>;
   return {
     nome_negocio: (map.nome_negocio as string) ?? "Kinho Mecânica",
-    atendimento_24h: (map.atendimento_24h as boolean) ?? true,
     whatsapp_plantao: (map.whatsapp_plantao as string) ?? "",
     endereco: (map.endereco as string) ?? "",
     locomocao_padrao: Number(map.locomocao_padrao ?? 80),

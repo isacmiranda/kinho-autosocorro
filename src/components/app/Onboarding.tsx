@@ -6,7 +6,7 @@ import { isOnboardingDone, setOnboardingDone } from "@/lib/local-store";
 import { Logo } from "./Logo";
 
 const steps = [
-  { icon: BatteryCharging, title: "Socorro 24 horas", text: "Bateria arriou? Pedimos o profissional disponível mais perto de você, a qualquer hora." },
+  { icon: BatteryCharging, title: "Atendimento especializado", text: "Bateria arriou? Escolha atendimento no local ou retirada na oficina e encontre o serviço de que precisa." },
   { icon: MapPin, title: "Acompanhe ao vivo", text: "Veja quando o mecânico aceitou, quando está a caminho e quando chegou." },
   { icon: ReceiptText, title: "Recibo claro", text: "Cada item cobrado aparece no recibo. Pague com Pix, cartão ou dinheiro no local." },
 ];

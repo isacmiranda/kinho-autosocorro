@@ -21,6 +21,7 @@ export type Database = {
           updated_at: string
           valor: Json | null
         }
+        ComputedFields: never
         Insert: {
           chave: string
           publico?: boolean
@@ -48,6 +49,7 @@ export type Database = {
           versao_texto: string
           visit_id: string | null
         }
+        ComputedFields: never
         Insert: {
           aceito: boolean
           created_at?: string
@@ -103,6 +105,7 @@ export type Database = {
           titular_nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detalhes?: string | null
@@ -143,6 +146,7 @@ export type Database = {
           rodada: number
           status: Database["public"]["Enums"]["offer_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           distancia_km?: number | null
@@ -204,6 +208,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           categorias?: string[]
           cpf?: string | null
@@ -254,17 +259,18 @@ export type Database = {
           created_at: string
           id: string
           order_id: string
-          payload: Json
+          payload: NonNullable<Json>
           status_de: Database["public"]["Enums"]["order_status"] | null
           status_para: Database["public"]["Enums"]["order_status"] | null
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           ator?: string | null
           created_at?: string
           id?: string
           order_id: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status_de?: Database["public"]["Enums"]["order_status"] | null
           status_para?: Database["public"]["Enums"]["order_status"] | null
           tipo: string
@@ -274,7 +280,7 @@ export type Database = {
           created_at?: string
           id?: string
           order_id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           status_de?: Database["public"]["Enums"]["order_status"] | null
           status_para?: Database["public"]["Enums"]["order_status"] | null
           tipo?: string
@@ -301,6 +307,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["order_item_kind"]
           valor_unitario: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao: string
@@ -363,6 +370,7 @@ export type Database = {
           lat: number | null
           lng: number | null
           mechanic_id: string | null
+          modalidade: string
           numero: number
           public_token: string
           referencia: string | null
@@ -374,8 +382,9 @@ export type Database = {
           troco_para: number | null
           updated_at: string
           urgencia: Database["public"]["Enums"]["order_urgency"]
-          veiculo: Json
+          veiculo: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           aceito_em?: string | null
           agendado_para?: string | null
@@ -398,6 +407,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           mechanic_id?: string | null
+          modalidade?: string
           numero?: number
           public_token?: string
           referencia?: string | null
@@ -409,7 +419,7 @@ export type Database = {
           troco_para?: number | null
           updated_at?: string
           urgencia?: Database["public"]["Enums"]["order_urgency"]
-          veiculo?: Json
+          veiculo?: NonNullable<Json>
         }
         Update: {
           aceito_em?: string | null
@@ -433,6 +443,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           mechanic_id?: string | null
+          modalidade?: string
           numero?: number
           public_token?: string
           referencia?: string | null
@@ -444,7 +455,7 @@ export type Database = {
           troco_para?: number | null
           updated_at?: string
           urgencia?: Database["public"]["Enums"]["order_urgency"]
-          veiculo?: Json
+          veiculo?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -464,6 +475,7 @@ export type Database = {
           telefone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -489,6 +501,7 @@ export type Database = {
           nota: number
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           comentario?: string | null
           created_at?: string
@@ -535,6 +548,7 @@ export type Database = {
           slug: string
           sob_orcamento: boolean
         }
+        ComputedFields: never
         Insert: {
           atendimento_externo?: boolean
           ativo?: boolean
@@ -577,6 +591,7 @@ export type Database = {
           tipo: Database["public"]["Enums"]["item_kind"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           category_id: string
@@ -631,13 +646,13 @@ export type Database = {
           id: string
           inicio: string | null
           ja_foi_outro_mecanico: boolean | null
-          janelas: Json
+          janelas: NonNullable<Json>
           lat: number | null
           laudo: string | null
           lng: number | null
           local_visita: string
           mechanic_id: string | null
-          orcamento: Json
+          orcamento: NonNullable<Json>
           orcamento_total: number | null
           order_id: string | null
           pode_rodar: string | null
@@ -649,9 +664,10 @@ export type Database = {
           token_expires_at: string
           updated_at: string
           valor_visita: number | null
-          veiculo: Json
+          veiculo: NonNullable<Json>
           video: string | null
         }
+        ComputedFields: never
         Insert: {
           cep?: string | null
           created_at?: string
@@ -665,13 +681,13 @@ export type Database = {
           id?: string
           inicio?: string | null
           ja_foi_outro_mecanico?: boolean | null
-          janelas?: Json
+          janelas?: NonNullable<Json>
           lat?: number | null
           laudo?: string | null
           lng?: number | null
           local_visita?: string
           mechanic_id?: string | null
-          orcamento?: Json
+          orcamento?: NonNullable<Json>
           orcamento_total?: number | null
           order_id?: string | null
           pode_rodar?: string | null
@@ -683,7 +699,7 @@ export type Database = {
           token_expires_at?: string
           updated_at?: string
           valor_visita?: number | null
-          veiculo?: Json
+          veiculo?: NonNullable<Json>
           video?: string | null
         }
         Update: {
@@ -699,13 +715,13 @@ export type Database = {
           id?: string
           inicio?: string | null
           ja_foi_outro_mecanico?: boolean | null
-          janelas?: Json
+          janelas?: NonNullable<Json>
           lat?: number | null
           laudo?: string | null
           lng?: number | null
           local_visita?: string
           mechanic_id?: string | null
-          orcamento?: Json
+          orcamento?: NonNullable<Json>
           orcamento_total?: number | null
           order_id?: string | null
           pode_rodar?: string | null
@@ -717,7 +733,7 @@ export type Database = {
           token_expires_at?: string
           updated_at?: string
           valor_visita?: number | null
-          veiculo?: Json
+          veiculo?: NonNullable<Json>
           video?: string | null
         }
         Relationships: [
@@ -744,6 +760,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -791,6 +808,10 @@ export type Database = {
       }
       admin_delete_mechanic: { Args: { _id: string }; Returns: undefined }
       admin_delete_order: { Args: { _id: string }; Returns: undefined }
+      admin_set_mechanic_admin: {
+        Args: { _is_admin: boolean; _mechanic_id: string }
+        Returns: undefined
+      }
       admin_set_mechanic_status: {
         Args: {
           _mechanic_id: string
@@ -809,9 +830,12 @@ export type Database = {
         }
         Returns: undefined
       }
-      claim_my_mechanic: { Args: never; Returns: string }
-      count_available_mechanics: { Args: never; Returns: number }
-      current_mechanic_id: { Args: never; Returns: string }
+      claim_my_mechanic: { Args: Record<PropertyKey, never>; Returns: string }
+      count_available_mechanics: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      current_mechanic_id: { Args: Record<PropertyKey, never>; Returns: string }
       dispatch_order: { Args: { _order_id: string }; Returns: string }
       has_role: {
         Args: {
@@ -828,7 +852,10 @@ export type Database = {
         Args: { _order_id: string }
         Returns: undefined
       }
-      purge_old_personal_data: { Args: never; Returns: number }
+      purge_old_personal_data: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       respond_offer: {
         Args: { _accept: boolean; _offer_id: string }
         Returns: string

@@ -17,6 +17,7 @@ export interface PublicOrder {
   numero: number;
   status: OrderStatus;
   urgencia: "imediato" | "agendado";
+  modalidade: "entrega" | "retirada";
   agendado_para: string | null;
   customer_nome: string;
   veiculo: { marca?: string; modelo?: string; placa?: string };
@@ -73,6 +74,11 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   concluido: "Concluído",
   cancelado: "Cancelado",
   fila_admin: "Localizando profissional",
+};
+
+export const FULFILLMENT_LABEL: Record<PublicOrder["modalidade"], string> = {
+  entrega: "Entrega / atendimento no local",
+  retirada: "Retirada na oficina",
 };
 
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {

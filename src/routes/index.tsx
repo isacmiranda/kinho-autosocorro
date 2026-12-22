@@ -37,9 +37,9 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Kinho Mecânica 24h | Bateria no local em São Paulo" },
-      { name: "description", content: "Socorro de bateria no local 24 horas em São Paulo. Carga e troca de bateria, acompanhe o mecânico ao vivo e pague por Pix." },
-      { property: "og:title", content: "Kinho Mecânica 24h | Bateria no local" },
+      { title: "Kinho Mecânica | Bateria e serviços automotivos" },
+      { name: "description", content: "Atendimento automotivo especializado, entrega no local ou retirada na oficina, com acompanhamento do pedido e pagamento por Pix ou no local." },
+      { property: "og:title", content: "Kinho Mecânica | Atendimento automotivo especializado" },
       { property: "og:description", content: "Bateria arriou? Peça socorro agora e acompanhe o mecânico ao vivo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -91,7 +91,7 @@ function Home() {
           <Logo className="h-12 w-12" />
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
-              <span className="h-2 w-2 rounded-full bg-success" aria-hidden /> Atendimento 24h
+              <span className="h-2 w-2 rounded-full bg-success" aria-hidden /> Atendimento especializado
             </span>
             <Popover>
               <PopoverTrigger asChild>
@@ -136,7 +136,7 @@ function Home() {
       <section className="px-4 pt-5" aria-labelledby="sos-title">
         <div className="rounded-[20px] border border-border bg-surface p-5 shadow-card">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-primary-foreground">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Atendimento 24 horas
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> No local ou na oficina
           </span>
           <h2 id="sos-title" className="mt-3 text-2xl leading-tight">
             Socorro de bateria no local! Troca e socorro rápido

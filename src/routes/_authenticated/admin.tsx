@@ -59,18 +59,20 @@ function Dashboard() {
   const [mechanics, setMechanics] = useState<Mechanic[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
   const [requests, setRequests] = useState<DataRequest[]>([]);
+  const [adminIds, setAdminIds] = useState<Set<string>>(new Set());
   const [ready, setReady] = useState(false);
   const [tab, setTab] = useState("chamados");
 
   const load = useCallback(async () => {
     const since = new Date(Date.now() - 62 * 86_400_000).toISOString();
-    const [o, m, v, r] = await Promise.all([
+    const [o, m, v, r, a] = await Promise.all([
       supabase.from("orders").select("*, order_items(quantidade, valor_unitario, tipo, services(service_categories(nome)))").gte("created_at", since).order("created_at", { ascending: false }).order("id").range(0, 499),
       supabase.from("mechanics").select("*").order("nome"),
       supabase.from("technical_visits").select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("data_requests").select("*").order("created_at", { ascending: false }).limit(100),
+      supabase.from("user_roles").select("user_id").eq("role", "admin"),
     ]);
-    if (o.error || m.error) { toast.error("Não foi possível carregar todos os dados"); return; }
+    if (o.error || m.error || a.error) { toast.error("Não foi possível carregar todos os dados"); return; }
     const all = [...(o.data ?? [])];
     let page = 1;
     let more = all.length === 500;
@@ -84,6 +86,7 @@ function Dashboard() {
     seenOrders.current = new Map(all.map((row) => [row.id, row.status]));
     setLines(all.flatMap((row) => row.order_items.length ? row.order_items.map((item) => ({ orderId: row.id, category: item.services?.service_categories?.nome ?? (item.tipo === "locomocao" ? "Deslocamento" : item.tipo === "instalacao" ? "Instalação" : "Outros"), amount: Number(item.valor_unitario) * item.quantidade })) : [{ orderId: row.id, category: "Chamados manuais", amount: Number(row.total) }]));
     setOrders(all); setMechanics(m.data ?? []); setVisits(v.data ?? []); setRequests(r.data ?? []);
+    setAdminIds(new Set((a.data ?? []).map((row) => row.user_id)));
     setReady(true);
   }, [alert.play]);
 
@@ -138,7 +141,7 @@ function Dashboard() {
               </TabsList>
             </div>
             <TabsContent value="chamados" className="mt-4"><AdminOrders orders={orders} mechanics={mechanics} onChange={load} /></TabsContent>
-            <TabsContent value="mecanicos" className="mt-4"><AdminMechanics mechanics={mechanics} onChange={load} /></TabsContent>
+            <TabsContent value="mecanicos" className="mt-4"><AdminMechanics mechanics={mechanics} adminIds={adminIds} onChange={load} /></TabsContent>
             <TabsContent value="visitas" className="mt-4"><AdminVisits visits={visits} mechanics={mechanics} onChange={load} /></TabsContent>
             <TabsContent value="catalogo" className="mt-4"><AdminBilling orders={orders} mechanics={mechanics} lines={lines} /></TabsContent>
             <TabsContent value="lgpd" className="mt-4"><AdminPrivacy requests={requests} onChange={load} /></TabsContent>

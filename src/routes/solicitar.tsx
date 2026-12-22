@@ -16,6 +16,8 @@ import {
   Plus,
   QrCode,
   Siren,
+  Store,
+  Truck,
   X,
 } from "lucide-react";
 import { PageHeader } from "@/components/app/PageHeader";
@@ -43,10 +45,10 @@ export const Route = createFileRoute("/solicitar")({
   }),
   head: () => ({
     meta: [
-      { title: "Pedir socorro | Kinho Mecânica" },
-      { name: "description", content: "Peça socorro de bateria no local em 4 passos: itens, veículo e local, seus dados e pagamento." },
-      { property: "og:title", content: "Pedir socorro agora | Kinho" },
-      { property: "og:description", content: "Socorro de bateria no local 24 horas em São Paulo." },
+      { title: "Solicitar atendimento | Kinho Mecânica" },
+      { name: "description", content: "Escolha produtos e serviços, entrega no local ou retirada na oficina, e pague por Pix, cartão ou dinheiro." },
+      { property: "og:title", content: "Solicitar atendimento | Kinho Mecânica" },
+      { property: "og:description", content: "Atendimento no local ou retirada na oficina, com taxa de entrega configurada pela Kinho." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -71,9 +73,10 @@ function Solicitar() {
   const createOrder = useServerFn(createOrderFn);
   const createUpload = useServerFn(createPhotoUploadFn);
 
+  const [modalidade, setModalidade] = useState<"entrega" | "retirada">("entrega");
   const orderable = useMemo(
-    () => catalog.filter((c) => c.atendimento_externo && c.services.some((s) => s.preco_base !== null)),
-    [catalog],
+    () => catalog.filter((c) => (modalidade === "retirada" || c.atendimento_externo) && c.services.some((s) => s.preco_base !== null)),
+    [catalog, modalidade],
   );
   const allServices = orderable.flatMap((c) => c.services.filter((s) => s.preco_base !== null));
 
@@ -117,8 +120,16 @@ function Solicitar() {
 
   const selected = allServices.filter((s) => (qty[s.id] ?? 0) > 0);
   const itemsTotal = selected.reduce((a, s) => a + (s.preco_base ?? 0) * qty[s.id] + (instal[s.id] ? settings.instalacao_padrao : 0), 0);
-  const locomocao = selected.length > 0 ? settings.locomocao_padrao : 0;
+  const locomocao = modalidade === "entrega" && selected.length > 0 ? settings.locomocao_padrao : 0;
   const estimated = itemsTotal + locomocao;
+
+  function changeModalidade(value: "entrega" | "retirada") {
+    setModalidade(value);
+    setQty({});
+    setInstal({});
+    setCoords(null);
+    setErrors({});
+  }
 
   function validate(s: number): boolean {
     const e: Record<string, string> = {};
@@ -132,7 +143,8 @@ function Solicitar() {
     if (s === 1) {
       if (!veiculo.marca.trim()) e.marca = "Informe a marca";
       if (!veiculo.modelo.trim()) e.modelo = "Informe o modelo";
-      if (endereco.trim().length < 5) e.endereco = "Informe o endereço";
+      if (modalidade === "entrega" && endereco.trim().length < 5) e.endereco = "Informe o endereço";
+      if (modalidade === "retirada" && settings.endereco.trim().length < 5) e.endereco = "O endereço da oficina ainda não foi configurado. Fale com a Kinho.";
     }
     if (s === 2) {
       if (nome.trim().length < 2) e.nome = "Informe seu nome";
@@ -224,15 +236,16 @@ function Solicitar() {
       const res = await createOrder({
         data: {
           urgencia,
+          modalidade,
           agendado_para: urgencia === "agendado" ? new Date(agendadoPara).toISOString() : null,
           itens: selected.map((s) => ({ service_id: s.id, quantidade: qty[s.id], instalacao: !!instal[s.id] })),
           veiculo: { marca: veiculo.marca, modelo: veiculo.modelo, placa: veiculo.placa },
           descricao_problema: descricao,
-          endereco,
-          cep,
-          referencia,
-          lat: coords?.lat ?? null,
-          lng: coords?.lng ?? null,
+          endereco: modalidade === "retirada" ? settings.endereco : endereco,
+          cep: modalidade === "retirada" ? "" : cep,
+          referencia: modalidade === "retirada" ? "Retirada na oficina" : referencia,
+          lat: modalidade === "entrega" ? (coords?.lat ?? null) : null,
+          lng: modalidade === "entrega" ? (coords?.lng ?? null) : null,
           fotos: photos.map((p) => p.path),
           nome,
           telefone: onlyDigits(telefone),
@@ -262,7 +275,7 @@ function Solicitar() {
 
   return (
     <main className="pb-40">
-      <PageHeader title="Pedir socorro" subtitle={`Passo ${step + 1} de 4 · ${STEPS[step]}`}>
+      <PageHeader title="Solicitar atendimento" subtitle={`Passo ${step + 1} de 4 · ${STEPS[step]}`}>
         <Progress value={((step + 1) / 4) * 100} className="h-2 bg-surface-elevated [&>div]:bg-primary" aria-label="Progresso" />
       </PageHeader>
 
@@ -277,6 +290,22 @@ function Solicitar() {
         >
           {step === 0 && (
             <>
+              <section aria-labelledby="modalidade">
+                <h2 id="modalidade" className="text-lg">Como você quer receber?</h2>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  {[
+                    { v: "entrega" as const, label: "Entrega ou atendimento no local", icon: Truck },
+                    { v: "retirada" as const, label: "Retirar na oficina", icon: Store },
+                  ].map((option) => (
+                    <button key={option.v} type="button" onClick={() => changeModalidade(option.v)} aria-pressed={modalidade === option.v} className={cn("tap flex min-h-24 flex-col items-center justify-center gap-2 rounded-[20px] border-2 p-3 text-center text-sm font-bold", modalidade === option.v ? "border-primary bg-primary/10" : "border-border bg-surface text-muted-foreground")}>
+                      <option.icon className="h-6 w-6 text-primary" aria-hidden />
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">{modalidade === "entrega" ? `Taxa de entrega/deslocamento: ${formatBRL(settings.locomocao_padrao)}.` : "Retirada sem taxa de entrega."}</p>
+              </section>
+
               <section aria-labelledby="urg">
                 <h2 id="urg" className="text-lg">Quando você precisa?</h2>
                 <div className="mt-3 grid grid-cols-2 gap-3">
@@ -422,8 +451,8 @@ function Solicitar() {
                 </div>
               </section>
 
-              <section aria-labelledby="local" className="space-y-3">
-                <h2 id="local" className="text-lg">Onde você está?</h2>
+              {modalidade === "entrega" ? <section aria-labelledby="local" className="space-y-3">
+                <h2 id="local" className="text-lg">Onde será a entrega ou o atendimento?</h2>
                 <Button type="button" variant="surface" className="w-full" onClick={locate} disabled={locating}>
                   {locating ? <Loader2 className="animate-spin" aria-hidden /> : <LocateFixed aria-hidden />}
                   {coords ? "Localização capturada" : "Usar minha localização"}
@@ -443,7 +472,13 @@ function Solicitar() {
                   <Input id="end" value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" className="mt-1 h-12 bg-surface" />
                   {fieldErr("endereco")}
                 </div>
-              </section>
+              </section> : <section aria-labelledby="retirada" className="space-y-3 rounded-[20px] border border-primary/30 bg-primary/5 p-4">
+                <h2 id="retirada" className="text-lg">Retirada na oficina</h2>
+                <p className="text-sm">Retire seu pedido neste endereço:</p>
+                <p className="font-bold">{settings.endereco || "Endereço ainda não configurado"}</p>
+                <p className="text-sm text-muted-foreground">Você não paga taxa de entrega. A Kinho confirmará a disponibilidade antes da retirada.</p>
+                {fieldErr("endereco")}
+              </section>}
             </>
           )}
 
@@ -471,8 +506,8 @@ function Solicitar() {
                 <div className="mt-3 space-y-2" role="radiogroup" aria-label="Forma de pagamento">
                   {[
                     { v: "pix" as const, label: "Pix", text: "QR Code e Copia e Cola após o pedido", icon: QrCode },
-                    { v: "cartao_local" as const, label: "Cartão no local", text: "Pague na maquininha do profissional", icon: CreditCard },
-                    { v: "dinheiro_local" as const, label: "Dinheiro no local", text: "Pague em dinheiro ao profissional", icon: Banknote },
+                    { v: "cartao_local" as const, label: `Cartão ${modalidade === "retirada" ? "na retirada" : "na entrega"}`, text: modalidade === "retirada" ? "Pague na maquininha ao retirar" : "Pague na maquininha do profissional", icon: CreditCard },
+                    { v: "dinheiro_local" as const, label: `Dinheiro ${modalidade === "retirada" ? "na retirada" : "na entrega"}`, text: modalidade === "retirada" ? "Pague em dinheiro ao retirar" : "Pague em dinheiro ao profissional", icon: Banknote },
                   ].map((o) => (
                     <button
                       key={o.v}
@@ -518,8 +553,8 @@ function Solicitar() {
                     </li>
                   ))}
                   <li className="flex justify-between gap-3">
-                    <span>Locomoção</span>
-                    <span className="font-bold">{formatBRL(locomocao)}</span>
+                    <span>{modalidade === "retirada" ? "Retirada na oficina" : "Taxa de entrega/deslocamento"}</span>
+                    <span className="font-bold">{modalidade === "retirada" ? "Grátis" : formatBRL(locomocao)}</span>
                   </li>
                 </ul>
                 <div className="mt-3 flex items-end justify-between border-t border-border pt-3">
@@ -564,7 +599,7 @@ function Solicitar() {
             </Button>
           )}
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted-foreground">{selected.length} {selected.length === 1 ? "item" : "itens"} + locomoção</p>
+            <p className="text-xs text-muted-foreground">{selected.length} {selected.length === 1 ? "item" : "itens"} · {modalidade === "retirada" ? "retirada" : "entrega"}</p>
             <p className="text-lg font-extrabold">{formatBRL(estimated)}</p>
           </div>
           {step < 3 ? (

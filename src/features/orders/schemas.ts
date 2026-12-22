@@ -4,6 +4,7 @@ import { isValidPhoneBR } from "@/lib/format";
 export const createOrderSchema = z
   .object({
     urgencia: z.enum(["imediato", "agendado"]),
+    modalidade: z.enum(["entrega", "retirada"]).default("entrega"),
     agendado_para: z.string().datetime().optional().nullable(),
     itens: z
       .array(

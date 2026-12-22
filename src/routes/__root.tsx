@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#0A0A0A" },
       { title: "Kinho Mecânica" },
-      { name: "description", content: "Socorro de bateria no local 24 horas em São Paulo." },
+      { name: "description", content: "Atendimento automotivo especializado, entrega no local ou retirada na oficina." },
       { name: "author", content: "Kinho Mecânica" },
       { property: "og:site_name", content: "Kinho Mecânica" },
       { property: "og:locale", content: "pt_BR" },

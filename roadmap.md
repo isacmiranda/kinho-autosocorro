@@ -1,20 +1,28 @@
 # Roadmap
+
+## Pacote atual
+- [ ] Retirar a comunicação de atendimento 24h
+- [ ] Admin: criar e editar serviços/produtos, preços, descrições, fotos e visibilidade
+- [ ] Pedido: retirada na oficina ou entrega/atendimento externo com taxa configurável
+- [ ] Confirmar e identificar pagamento no local por Pix, cartão ou dinheiro
+- [ ] Admin: promover/rebaixar mecânicos administradores sem bloquear o admin principal
+- [ ] Restringir faturamento e relatórios financeiros a administradores
+- [ ] Agenda de serviços e visitas no painel do mecânico
+- [ ] Guia tutorial permanente para clientes e mecânicos
+- [ ] Validar regras, telas e fluxos principais no navegador
+
+## Concluído anteriormente
 - [x] Acompanhamento do pedido + Pix + recibo + avaliação
-- [x] Nova logo e nome "Kinho Mecânica"
 - [x] Histórico /pedidos e /conta
 - [x] Páginas legais + /meus-dados
 - [x] Visita técnica + laudo/orçamento
 - [x] Login + painel do mecânico
-- [x] Logo original restaurada (app, aba e ícone do celular)
-- [x] Dados reais de contato e Pix conferidos
-- [ ] Painel administrativo (/admin) — admin: isac.rodrigues95@gmail.com
-- [ ] Confirmação de pagamento Pix (admin e mecânico)
-- [ ] Atualização instantânea nos painéis
-- [ ] Aviso por e-mail ao admin quando chegar pedido novo
+- [x] Gestão de mecânicos e chamados no Admin
+- [x] Aba Cobrança no Admin: preços e receita por mecânico
+- [x] Alertas sonoros, rotas, fotos protegidas com IA e instalação no celular
+
+## Aguardando dados ou decisão externa
 - [ ] Dados da empresa nas páginas legais (aguardando razão social/CNPJ/e-mail)
 - [ ] Cadastrar mecânicos reais (aguardando lista)
-- [ ] Integrar alertas sonoros e rotas no Admin e no painel do mecânico
-- [ ] Exibir fotos protegidas do chamado ao cliente e à equipe e analisá-las com IA
-- [ ] Estatísticas operacionais e eventos de cadastro, login Google e ativação do painel
-- [ ] Instalação na tela inicial do celular sem modo offline
-- [x] Aba Cobrança no Admin: preços dos serviços e receita por mecânico
+- [ ] Aviso por e-mail ao admin quando chegar pedido novo
+- [ ] Estorno automático e divisão da taxa de R$2 via gateway (plano suspenso pelo usuário)

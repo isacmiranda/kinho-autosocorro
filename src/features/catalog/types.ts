@@ -31,7 +31,6 @@ export interface PixSettings {
 
 export interface PublicSettings {
   nome_negocio: string;
-  atendimento_24h: boolean;
   whatsapp_plantao: string;
   endereco: string;
   locomocao_padrao: number;

@@ -10,7 +10,7 @@ export function ServiceCard({ service, category, whatsapp }: { service: CatalogS
     <article className="flex flex-col overflow-hidden rounded-[20px] border border-border bg-surface shadow-card">
       <div className="relative flex h-28 items-center justify-center bg-surface-elevated bg-header-glow">
         {service.imagem_url ? (
-          <img src={service.imagem_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+          <img src={service.imagem_url} alt={service.nome} width={512} height={224} className="h-full w-full object-cover" loading="lazy" />
         ) : (
           <CategoryIcon name={category.icone} className="h-12 w-12 text-primary" />
         )}

@@ -12,7 +12,15 @@ type RegStatus = Database["public"]["Enums"]["mechanic_reg_status"];
 const REG_LABEL: Record<RegStatus, string> = { pendente: "Aguardando aprovação", aprovado: "Aprovado", reprovado: "Reprovado", bloqueado: "Bloqueado" };
 const AV_LABEL = { online: "Online", ocupado: "Ocupado", offline: "Offline" } as const;
 
-export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[]; onChange: () => void }) {
+export function AdminMechanics({ mechanics, adminIds, onChange }: { mechanics: Mechanic[]; adminIds: Set<string>; onChange: () => void }) {
+  async function setAdmin(m: Mechanic, value: boolean) {
+    if (!m.user_id) { toast.error("O mecânico precisa entrar na conta antes de virar administrador"); return; }
+    if (!confirm(value ? `Dar acesso administrativo a ${m.nome}? Ele poderá ver faturamento e gerenciar o app.` : `Remover o acesso administrativo de ${m.nome}?`)) return;
+    const { error } = await supabase.rpc("admin_set_mechanic_admin", { _mechanic_id: m.id, _is_admin: value });
+    if (error) toast.error(error.message.includes("protegido") || error.message.includes("proprio") ? "O administrador principal não pode perder o próprio acesso" : "Não foi possível alterar o acesso");
+    else { toast.success(value ? "Mecânico promovido a administrador" : "Acesso administrativo removido"); onChange(); }
+  }
+
   async function setStatus(m: Mechanic, s: RegStatus) {
     const { error } = await supabase.rpc("admin_set_mechanic_status", { _mechanic_id: m.id, _status: s });
     if (error) toast.error("Não foi possível atualizar o cadastro");
@@ -39,6 +47,7 @@ export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[];
             <div className="flex gap-1.5">
               <Pill tone={m.status_cadastro === "pendente" ? "primary" : m.status_cadastro === "aprovado" ? "ok" : "danger"}>{REG_LABEL[m.status_cadastro]}</Pill>
               {m.status_cadastro === "aprovado" && <Pill>{AV_LABEL[m.status_disponibilidade]}</Pill>}
+              {m.user_id && adminIds.has(m.user_id) && <Pill tone="primary">Administrador</Pill>}
             </div>
           </div>
           <p className="text-muted-foreground">
@@ -52,6 +61,11 @@ export function AdminMechanics({ mechanics, onChange }: { mechanics: Mechanic[];
             {m.status_cadastro === "aprovado" && <Button variant="outline" onClick={() => { if (confirm(`Pausar ${m.nome}? Ele deixa de receber chamados.`)) setStatus(m, "bloqueado"); }}>Pausar</Button>}
             {m.status_cadastro === "bloqueado" && <Pill tone="danger">Pausado</Pill>}
             <Button variant="outline" onClick={() => setEditing(editing === m.id ? null : m.id)}>Editar</Button>
+            {m.status_cadastro === "aprovado" && m.user_id && (
+              <Button variant="outline" onClick={() => setAdmin(m, !(m.user_id && adminIds.has(m.user_id)))}>
+                {m.user_id && adminIds.has(m.user_id) ? "Remover admin" : "Tornar admin"}
+              </Button>
+            )}
             <Button variant="outline" className="text-destructive" onClick={() => remove(m)}>Excluir</Button>
           </div>
           {editing === m.id && <EditMechanicForm m={m} onDone={() => { setEditing(null); onChange(); }} />}

@@ -78,8 +78,8 @@ export function AdminBilling({ orders, mechanics, lines }: { orders: Order[]; me
 
       <section className="space-y-3" aria-labelledby="service-prices-title">
         <div>
-          <h2 id="service-prices-title" className="text-lg font-bold">Valores dos serviços</h2>
-          <p className="text-xs text-muted-foreground">Cadastre ou altere o preço de cada serviço. Deixe em branco para continuar sob orçamento.</p>
+          <h2 id="service-prices-title" className="text-lg font-bold">Catálogo, fotos e preços</h2>
+          <p className="text-xs text-muted-foreground">Gerencie produtos e serviços, personalize os valores e deixe o preço em branco para orçamento.</p>
         </div>
         <AdminCatalog />
       </section>

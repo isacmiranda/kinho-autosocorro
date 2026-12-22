@@ -43,24 +43,25 @@ export async function createOrder(input: CreateOrderInput & { consentimentos: { 
   const instalacaoPadrao = Number(await readSetting<number>("instalacao_padrao", 0));
 
   const lines: { service_id: string | null; descricao: string; detalhe: string | null; quantidade: number; valor_unitario: number; tipo: "catalogo" | "locomocao" | "instalacao" }[] = [];
-  let external = false;
   for (const item of input.itens) {
     const s = services?.find((x) => x.id === item.service_id);
     if (!s || !s.ativo || s.preco_base === null) throw new Error("Um dos itens não está disponível para pedido direto");
     const cat = s.service_categories as unknown as { atendimento_externo: boolean; ativo: boolean } | null;
     if (!cat?.ativo) throw new Error("Categoria indisponível");
-    if (cat.atendimento_externo) external = true;
+    if (input.modalidade === "entrega" && !cat.atendimento_externo) throw new Error("Este item está disponível somente para retirada na oficina");
     lines.push({ service_id: s.id, descricao: s.nome, detalhe: null, quantidade: item.quantidade, valor_unitario: Number(s.preco_base), tipo: "catalogo" });
     if (item.instalacao && s.permite_instalacao) {
-      lines.push({ service_id: null, descricao: `Instalação: ${s.nome}`, detalhe: "Instalação no local", quantidade: 1, valor_unitario: instalacaoPadrao, tipo: "instalacao" });
+      lines.push({ service_id: null, descricao: `Instalação: ${s.nome}`, detalhe: input.modalidade === "retirada" ? "Instalação na oficina" : "Instalação no local", quantidade: 1, valor_unitario: instalacaoPadrao, tipo: "instalacao" });
     }
   }
-  if (external && locomocao > 0) {
-    lines.push({ service_id: null, descricao: "Locomoção", detalhe: "Deslocamento até o cliente", quantidade: 1, valor_unitario: locomocao, tipo: "locomocao" });
+  if (input.modalidade === "entrega" && locomocao > 0) {
+    lines.push({ service_id: null, descricao: "Taxa de entrega e deslocamento", detalhe: "Deslocamento até o cliente", quantidade: 1, valor_unitario: locomocao, tipo: "locomocao" });
   }
   const subtotal = Math.round(lines.reduce((a, l) => a + l.quantidade * l.valor_unitario, 0) * 100) / 100;
 
   const useLocation = input.consentimentos.localizacao;
+  const workshopAddress = await readSetting<string>("endereco", "");
+  if (input.modalidade === "retirada" && workshopAddress.trim().length < 5) throw new Error("O endereço da oficina ainda não foi configurado");
   const { data: order, error: oErr } = await supabaseAdmin
     .from("orders")
     .insert({
@@ -68,13 +69,14 @@ export async function createOrder(input: CreateOrderInput & { consentimentos: { 
       customer_telefone: telefone,
       veiculo: input.veiculo,
       descricao_problema: input.descricao_problema || null,
-      endereco: input.endereco,
-      cep: input.cep || null,
-      referencia: input.referencia || null,
-      lat: useLocation ? (input.lat ?? null) : null,
-      lng: useLocation ? (input.lng ?? null) : null,
+      endereco: input.modalidade === "retirada" ? workshopAddress : input.endereco,
+      cep: input.modalidade === "retirada" ? null : input.cep || null,
+      referencia: input.modalidade === "retirada" ? "Retirada na oficina" : input.referencia || null,
+      lat: input.modalidade === "entrega" && useLocation ? (input.lat ?? null) : null,
+      lng: input.modalidade === "entrega" && useLocation ? (input.lng ?? null) : null,
       fotos: input.fotos ?? [],
       urgencia: input.urgencia,
+      modalidade: input.modalidade,
       agendado_para: input.urgencia === "agendado" ? input.agendado_para : null,
       forma_pagamento: input.forma_pagamento,
       troco_para: input.forma_pagamento === "dinheiro_local" ? (input.troco_para ?? null) : null,
@@ -147,6 +149,7 @@ export async function getOrderByToken(token: string): Promise<PublicOrder | null
     numero: o.numero,
     status: o.status,
     urgencia: o.urgencia,
+    modalidade: o.modalidade as PublicOrder["modalidade"],
     agendado_para: o.agendado_para,
     customer_nome: o.customer_nome,
     veiculo: (o.veiculo ?? {}) as PublicOrder["veiculo"],
