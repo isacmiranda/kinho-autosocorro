@@ -20,7 +20,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async (): Pr
   const { data: signedImages } = imagePaths.length
     ? await supabaseAdmin.storage.from("catalogo").createSignedUrls(imagePaths, 3600)
     : { data: [] };
-  const signedByPath = new Map(signedImages.map((image) => [image.path, image.signedUrl]));
+  const signedByPath = new Map((signedImages ?? []).map((image) => [image.path, image.signedUrl]));
   return (data ?? []).map((c) => ({
     id: c.id,
     slug: c.slug,
