@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import type { Database } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { formatBRL, formatDateTime, orderNumber, whatsappLink } from "@/lib/format";
-import { PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/features/orders/types";
+import { FULFILLMENT_LABEL, PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/features/orders/types";
 import { Card, Pill, selectCls, type Mechanic, type Order } from "./shared";
 import { isActive, isWaiting } from "./metrics";
 import { AiSummary } from "@/features/ai/AiSummary";
@@ -76,6 +76,7 @@ function OrderRow({ o, approved, mechName, onChange }: { o: Order; approved: Mec
           {o.status === "fila_admin" ? "Sem mecânico — atribuir" : STATUS_LABEL[o.status]}
         </Pill>
       </div>
+      <p className="font-semibold text-primary">{o.modalidade === "retirada" ? FULFILLMENT_LABEL.retirada : FULFILLMENT_LABEL.entrega}</p>
       <p>{v.marca} {v.modelo} {v.placa && `· ${v.placa}`}</p>
       <p className="text-muted-foreground">{o.endereco}{o.referencia && ` · ${o.referencia}`}</p>
       {o.descricao_problema && <p>{o.descricao_problema}</p>}
@@ -139,6 +140,7 @@ function EditOrderForm({ o, onDone }: { o: Order; onDone: () => void }) {
   }
   return (
     <form onSubmit={save} className="space-y-2 border-t border-border pt-3">
+      <p className="font-semibold">Modalidade: {o.modalidade === "retirada" ? FULFILLMENT_LABEL.retirada : FULFILLMENT_LABEL.entrega}</p>
       <OrderFields f={f} setF={setF} />
       <div className="space-y-1">
         <Label htmlFor={`st-${o.id}`}>Situação</Label>

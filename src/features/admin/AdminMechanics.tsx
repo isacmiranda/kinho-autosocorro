@@ -1,3 +1,5 @@
+import { useServerFn } from "@tanstack/react-start";
+import { createMechanicAccess } from "@/features/account/access.functions";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -68,6 +70,7 @@ export function AdminMechanics({ mechanics, adminIds, onChange }: { mechanics: M
             )}
             <Button variant="outline" className="text-destructive" onClick={() => remove(m)}>Excluir</Button>
           </div>
+          {!m.user_id && m.email && m.status_cadastro === "aprovado" && <MechanicAccess m={m} />}
           {editing === m.id && <EditMechanicForm m={m} onDone={() => { setEditing(null); onChange(); }} />}
         </Card>
       ))}
@@ -144,4 +147,25 @@ function EditMechanicForm({ m, onDone }: { m: Mechanic; onDone: () => void }) {
       <Button type="submit" className="w-full" disabled={saving}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
     </form>
   );
+}
+
+function MechanicAccess({ m }: { m: Mechanic }) {
+  const create = useServerFn(createMechanicAccess);
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  if (!open) return <Button variant="outline" onClick={() => setOpen(true)}>Criar acesso com senha</Button>;
+  return <form className="space-y-2 border-t border-border pt-3" onSubmit={async (e) => {
+    e.preventDefault(); setBusy(true);
+    try {
+      const r = await create({ data: { mechanicId: m.id, password } });
+      setPassword(""); setResult(r.confirmationSent ? "Acesso criado. O mecânico deve confirmar o e-mail antes de entrar com a senha inicial. Depois, pode alterá-la em Conta." : "Acesso criado, mas o e-mail não foi enviado. Peça ao mecânico para criar a conta novamente com o mesmo e-mail na tela Entrar para reenviar a confirmação.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível criar o acesso"); }
+    finally { setBusy(false); }
+  }}>
+    <p className="text-sm">Crie uma senha inicial e entregue-a ao mecânico com segurança. O e-mail será confirmado pelo próprio titular.</p>
+    {result ? <p role="status">{result}</p> : <><Label htmlFor={`access-${m.id}`}>Senha inicial</Label><Input id={`access-${m.id}`} type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /><Button disabled={busy} type="submit">{busy ? "Criando…" : "Criar acesso"}</Button></>}
+    <Button variant="outline" type="button" onClick={() => { setOpen(false); setPassword(""); }}>Fechar</Button>
+  </form>;
 }

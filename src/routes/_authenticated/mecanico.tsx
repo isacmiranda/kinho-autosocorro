@@ -1,3 +1,8 @@
+import { useSession } from "@/hooks/use-session";
+import { MechanicAgenda } from "@/features/orders/MechanicAgenda";
+import { OrderDocument } from "@/features/orders/OrderDocument";
+import { nextOrderStep, canSeeRevenue } from "@/features/orders/agenda";
+import { Link } from "@tanstack/react-router";
 import { AiSummary } from "@/features/ai/AiSummary";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
@@ -42,6 +47,7 @@ export const Route = createFileRoute("/_authenticated/mecanico")({
 });
 
 function Page() {
+  const { isAdmin } = useSession();
   const alert = useCallAlert();
   const seenOffers = useRef<Set<string> | null>(null);
   const [mech, setMech] = useState<Mech | null | undefined>(undefined);
@@ -101,7 +107,7 @@ function Page() {
     if (error) toast.error(error.message); else toast(String(data ?? "ok")); load();
   }
   async function advance(o: Order) {
-    const n = NEXT[o.status]; if (!n) return;
+    const n = nextOrderStep(o.status, o.modalidade); if (!n) return;
     const { error } = await supabase.from("orders").update({ status: n[0], ...(n[0] === "concluido" ? { concluido_em: new Date().toISOString() } : {}) }).eq("id", o.id);
     if (error) toast.error("Erro ao atualizar"); else load();
   }
@@ -123,6 +129,8 @@ function Page() {
             <Button key={s} variant={mech.status_disponibilidade === s ? "default" : "outline"} onClick={() => setAvail(s)} className="capitalize">{s}</Button>
           ))}
         </div>
+        {isAdmin && <Link to="/admin" className="block font-bold text-primary underline">Faturamento e gestão (Admin)</Link>}
+        <MechanicAgenda orders={orders} visits={visits} />
         <section className="space-y-2"><h2 className="text-lg">Novos chamados</h2>
           {offers.length === 0 && <p className="text-muted-foreground">Nenhum chamado no momento.</p>}
           {offers.map((of) => (
@@ -143,7 +151,7 @@ function Page() {
         </section>
         <section className="space-y-2"><h2 className="text-lg">Histórico</h2>
           {orders.filter((o) => !NEXT[o.status]).map((o) => (
-            <div key={o.id} className="flex justify-between rounded-xl border border-border bg-surface px-3 py-2"><span>#{o.numero} · {o.status}</span><span>{formatBRL(o.total)}</span></div>
+            <div key={o.id} className="flex justify-between rounded-xl border border-border bg-surface px-3 py-2"><span>#{o.numero} · {o.status}</span>{canSeeRevenue(isAdmin) && <span>{formatBRL(o.total)}</span>}<OrderDocument orderId={o.id} /></div>
           ))}
         </section>
       </div>
@@ -157,6 +165,7 @@ function OrderCard({ o, onAdvance, onPaid }: { o: Order; onAdvance: () => void; 
   return (
     <div className="space-y-2 rounded-2xl border border-border bg-surface p-4">
       <p className="font-bold">#{o.numero} · {o.customer_nome} · {formatBRL(o.total)}</p>
+      <p className="font-semibold text-primary">{o.modalidade === "retirada" ? "Retirada na oficina" : "Entrega / atendimento no local"}</p>
       <p>{v.marca} {v.modelo} {v.placa}</p>
       <p className="text-muted-foreground">{o.endereco} {o.referencia && "· " + o.referencia}</p>
       {o.descricao_problema && <p>{o.descricao_problema}</p>}
@@ -168,7 +177,8 @@ function OrderCard({ o, onAdvance, onPaid }: { o: Order; onAdvance: () => void; 
         <a className="tap rounded-xl border border-border py-2 text-center" href={`https://wa.me/${tel}`} target="_blank" rel="noreferrer">WhatsApp</a>
       </div>
       {o.status_pagamento !== "pago" && <Button variant="outline" className="w-full" onClick={onPaid}>Recebi o pagamento</Button>}
-      <Button className="w-full" onClick={onAdvance}>{NEXT[o.status]?.[1]}</Button>
+      <OrderDocument orderId={o.id} />
+      <Button className="w-full" onClick={onAdvance}>{nextOrderStep(o.status, o.modalidade)?.[1]}</Button>
     </div>
   );
 }

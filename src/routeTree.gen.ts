@@ -15,9 +15,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ContaRouteImport } from './routes/conta'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as GuiaRouteImport } from './routes/guia'
 import { Route as MeusDadosRouteImport } from './routes/meus-dados'
 import { Route as PedidosRouteImport } from './routes/pedidos'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SolicitarRouteImport } from './routes/solicitar'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VisitaRouteImport } from './routes/visita'
@@ -55,6 +57,11 @@ const CookiesRoute = CookiesRouteImport.update({
   path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuiaRoute = GuiaRouteImport.update({
+  id: '/guia',
+  path: '/guia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MeusDadosRoute = MeusDadosRouteImport.update({
   id: '/meus-dados',
   path: '/meus-dados',
@@ -68,6 +75,11 @@ const PedidosRoute = PedidosRouteImport.update({
 const PrivacidadeRoute = PrivacidadeRouteImport.update({
   id: '/privacidade',
   path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SolicitarRoute = SolicitarRouteImport.update({
@@ -112,9 +124,11 @@ export interface FileRoutesByFullPath {
   '/catalogo': typeof CatalogoRoute
   '/conta': typeof ContaRoute
   '/cookies': typeof CookiesRoute
+  '/guia': typeof GuiaRoute
   '/meus-dados': typeof MeusDadosRoute
   '/pedidos': typeof PedidosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
   '/visita': typeof VisitaRouteWithChildren
@@ -129,9 +143,11 @@ export interface FileRoutesByTo {
   '/catalogo': typeof CatalogoRoute
   '/conta': typeof ContaRoute
   '/cookies': typeof CookiesRoute
+  '/guia': typeof GuiaRoute
   '/meus-dados': typeof MeusDadosRoute
   '/pedidos': typeof PedidosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
   '/visita': typeof VisitaRouteWithChildren
@@ -148,9 +164,11 @@ export interface FileRoutesById {
   '/catalogo': typeof CatalogoRoute
   '/conta': typeof ContaRoute
   '/cookies': typeof CookiesRoute
+  '/guia': typeof GuiaRoute
   '/meus-dados': typeof MeusDadosRoute
   '/pedidos': typeof PedidosRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/solicitar': typeof SolicitarRoute
   '/termos': typeof TermosRoute
   '/visita': typeof VisitaRouteWithChildren
@@ -167,9 +185,11 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/conta'
     | '/cookies'
+    | '/guia'
     | '/meus-dados'
     | '/pedidos'
     | '/privacidade'
+    | '/reset-password'
     | '/solicitar'
     | '/termos'
     | '/visita'
@@ -184,9 +204,11 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/conta'
     | '/cookies'
+    | '/guia'
     | '/meus-dados'
     | '/pedidos'
     | '/privacidade'
+    | '/reset-password'
     | '/solicitar'
     | '/termos'
     | '/visita'
@@ -202,9 +224,11 @@ export interface FileRouteTypes {
     | '/catalogo'
     | '/conta'
     | '/cookies'
+    | '/guia'
     | '/meus-dados'
     | '/pedidos'
     | '/privacidade'
+    | '/reset-password'
     | '/solicitar'
     | '/termos'
     | '/visita'
@@ -221,9 +245,11 @@ export interface RootRouteChildren {
   CatalogoRoute: typeof CatalogoRoute
   ContaRoute: typeof ContaRoute
   CookiesRoute: typeof CookiesRoute
+  GuiaRoute: typeof GuiaRoute
   MeusDadosRoute: typeof MeusDadosRoute
   PedidosRoute: typeof PedidosRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SolicitarRoute: typeof SolicitarRoute
   TermosRoute: typeof TermosRoute
   VisitaRoute: typeof VisitaRouteWithChildren
@@ -274,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guia': {
+      id: '/guia'
+      path: '/guia'
+      fullPath: '/guia'
+      preLoaderRoute: typeof GuiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/meus-dados': {
       id: '/meus-dados'
       path: '/meus-dados'
@@ -293,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/privacidade'
       fullPath: '/privacidade'
       preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/solicitar': {
@@ -378,9 +418,11 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogoRoute: CatalogoRoute,
   ContaRoute: ContaRoute,
   CookiesRoute: CookiesRoute,
+  GuiaRoute: GuiaRoute,
   MeusDadosRoute: MeusDadosRoute,
   PedidosRoute: PedidosRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SolicitarRoute: SolicitarRoute,
   TermosRoute: TermosRoute,
   VisitaRoute: VisitaRouteWithChildren,

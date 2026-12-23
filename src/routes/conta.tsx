@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { PasswordForm } from "@/features/account/PasswordForm";
 import { useSession } from "@/hooks/use-session";
 import { getSavedCustomer, saveCustomer, getSavedVehicles, removeVehicle, clearCookiePrefs, type SavedVehicle } from "@/lib/local-store";
 
@@ -60,6 +61,7 @@ function Page() {
         </section>
         <section className="space-y-2">
           <h2 className="text-lg">Atalhos</h2>
+          <Link to="/guia" className={link}>Como usar o app</Link>
           <Link to="/visita" className={link}>Agendar visita técnica</Link>
           <Link to="/pedidos" className={link}>Meus pedidos</Link>
           {isAdmin && <Link to="/admin" className={link}>Painel administrativo</Link>}
@@ -73,6 +75,7 @@ function Page() {
           <Link to="/termos" className={link}>Termos de uso</Link>
           <button className={link + " w-full"} onClick={() => { clearCookiePrefs(); toast("Escolha seus cookies novamente"); }}>Preferências de cookies</button>
         </section>
+        {user && <section className="space-y-3"><h2 className="text-lg">Alterar senha</h2><p className="text-sm text-muted-foreground">Se você entra pelo Google e ainda não tem senha, use Esqueci a senha na tela de entrada para definir uma.</p><PasswordForm /></section>}
         {!loading && (user
           ? <Button variant="outline" className="w-full" onClick={sair}>Sair da conta</Button>
           : <Link to="/auth" className={link + " justify-center"}>Entrar (mecânico / equipe)</Link>)}

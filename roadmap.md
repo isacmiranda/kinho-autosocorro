@@ -6,9 +6,12 @@
 - [ ] Pedido: retirada na oficina ou entrega/atendimento externo com taxa configurável
 - [ ] Confirmar e identificar pagamento no local por Pix, cartão ou dinheiro
 - [ ] Admin: promover/rebaixar mecânicos administradores sem bloquear o admin principal
-- [ ] Restringir faturamento e relatórios financeiros a administradores
-- [ ] Agenda de serviços e visitas no painel do mecânico
-- [ ] Guia tutorial permanente para clientes e mecânicos
+- [x] Restringir faturamento e relatórios financeiros a administradores
+- [x] Agenda de serviços e visitas no painel do mecânico
+- [x] Guia tutorial permanente para clientes e mecânicos
+- [x] Modalidade no acompanhamento e na edição de chamados
+- [x] Criar acessos com senha pelo Admin e permitir troca/recuperação para todos
+- [x] OS em PDF/JPEG com assinatura na tela
 - [ ] Validar regras, telas e fluxos principais no navegador
 
 ## Concluído anteriormente

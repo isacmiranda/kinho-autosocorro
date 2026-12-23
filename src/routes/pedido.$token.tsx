@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { orderQuery } from "@/features/orders/queries";
 import { settingsQuery } from "@/features/catalog/queries";
 import { cancelOrderFn, confirmProofFn, createProofUploadFn, submitReviewFn } from "@/features/orders/orders.functions";
-import { ORDER_TIMELINE, PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/features/orders/types";
+import { FULFILLMENT_LABEL, ORDER_TIMELINE, PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "@/features/orders/types";
 import { buildPixPayload } from "@/lib/pix";
 import { formatBRL, formatDateTime, orderNumber, whatsappLink } from "@/lib/format";
 import { stripExifAndResize } from "@/lib/image";
@@ -66,19 +66,21 @@ function PedidoPage() {
   }
 
   const cancelled = order.status === "cancelado";
-  const currentIdx = ORDER_TIMELINE.findIndex((t) => t.status === order.status);
+  const timeline = order.modalidade === "retirada" ? ORDER_TIMELINE.filter((t) => !["a_caminho", "no_local"].includes(t.status)) : ORDER_TIMELINE;
+  const currentIdx = timeline.findIndex((t) => t.status === order.status);
 
   return (
     <main className="space-y-4 pb-6">
       <PageHeader title={`Pedido ${orderNumber(order.numero)}`} subtitle={STATUS_LABEL[order.status]} />
       <div className="space-y-4 px-4">
+        <section className="rounded-2xl border border-border bg-surface p-4"><p className="font-bold text-primary">{FULFILLMENT_LABEL[order.modalidade]}</p><p className="text-sm">{order.endereco}</p>{order.agendado_para && <p className="text-sm">Agendado: {formatDateTime(order.agendado_para)}</p>}</section>
         {/* Timeline */}
         <section className="rounded-2xl border border-border bg-surface p-4" aria-label="Andamento">
           {cancelled ? (
             <p className="font-bold text-destructive">Pedido cancelado.</p>
           ) : (
             <ol className="space-y-3">
-              {ORDER_TIMELINE.map((t, i) => {
+              {timeline.map((t, i) => {
                 const ev = order.events.find((e) => e.status === t.status);
                 const done = i <= currentIdx || (order.status === "fila_admin" && i <= 1);
                 return (
@@ -124,6 +126,7 @@ function PedidoPage() {
           <PixBox token={token} total={order.total} numero={order.numero} hasProof={order.tem_comprovante} settings={settings} onDone={refresh} />
         )}
 
+        {order.forma_pagamento !== "pix" && !cancelled && order.status_pagamento !== "pago" && <section className="rounded-2xl border border-border bg-surface p-4"><h2 className="text-lg">Pagamento no local</h2><p>Você pagará {order.modalidade === "retirada" ? "na retirada" : "na entrega / atendimento"} com {order.forma_pagamento === "cartao_local" ? "cartão na maquininha" : "dinheiro"}. A equipe confirma o recebimento no app.</p></section>}
         <PhotoGallery urls={order.fotos_urls} />
         <Receipt order={order} settings={settings} />
 
@@ -195,6 +198,7 @@ function PixBox({ token, total, numero, hasProof, settings, onDone }: { token: s
 function Receipt({ order, settings }: { order: NonNullable<Awaited<ReturnType<NonNullable<ReturnType<typeof orderQuery>["queryFn"]>>>>; settings: Settings }) {
   const text = [
     `${settings.nome_negocio} — Pedido ${orderNumber(order.numero)}`,
+    FULFILLMENT_LABEL[order.modalidade],
     ...order.items.map((i) => `${i.quantidade}x ${i.descricao}: ${formatBRL(i.quantidade * i.valor_unitario)}`),
     order.desconto ? `Desconto: -${formatBRL(order.desconto)}` : "",
     `Total: ${formatBRL(order.total)} (${PAYMENT_LABEL[order.forma_pagamento]} · ${PAYMENT_STATUS_LABEL[order.status_pagamento]})`,
@@ -209,6 +213,7 @@ function Receipt({ order, settings }: { order: NonNullable<Awaited<ReturnType<No
         <h2 className="text-lg">Recibo</h2>
         <button type="button" onClick={share} className="tap flex items-center gap-1 text-sm font-bold text-link"><Share2 className="h-4 w-4" /> Compartilhar</button>
       </div>
+      <p className="mb-3 text-sm font-semibold">{FULFILLMENT_LABEL[order.modalidade]}</p>
       <ul className="space-y-2 text-sm">
         {order.items.map((i) => (
           <li key={i.id} className="flex justify-between gap-3">

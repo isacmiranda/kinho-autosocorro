@@ -1,0 +1,7 @@
+CREATE TABLE public.order_signatures (order_id uuid PRIMARY KEY REFERENCES public.orders(id) ON DELETE CASCADE, customer_strokes jsonb NOT NULL DEFAULT '[]', mechanic_strokes jsonb NOT NULL DEFAULT '[]', signed_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE ON public.order_signatures TO authenticated;
+GRANT ALL ON public.order_signatures TO service_role;
+ALTER TABLE public.order_signatures ENABLE ROW LEVEL SECURITY;
+CREATE POLICY signatures_read ON public.order_signatures FOR SELECT TO authenticated USING ((select public.has_role((select auth.uid()), 'admin')) OR order_id IN (SELECT id FROM public.orders WHERE mechanic_id = (select public.current_mechanic_id())));
+CREATE POLICY signatures_insert ON public.order_signatures FOR INSERT TO authenticated WITH CHECK ((select public.has_role((select auth.uid()), 'admin')) OR order_id IN (SELECT id FROM public.orders WHERE mechanic_id = (select public.current_mechanic_id())));
+CREATE POLICY signatures_update ON public.order_signatures FOR UPDATE TO authenticated USING ((select public.has_role((select auth.uid()), 'admin')) OR order_id IN (SELECT id FROM public.orders WHERE mechanic_id = (select public.current_mechanic_id()))) WITH CHECK ((select public.has_role((select auth.uid()), 'admin')) OR order_id IN (SELECT id FROM public.orders WHERE mechanic_id = (select public.current_mechanic_id())));

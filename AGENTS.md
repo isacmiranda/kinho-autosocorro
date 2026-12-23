@@ -34,3 +34,5 @@ use the editor.
 - Use the generated AI Gateway SDK contracts for streamed multimodal summaries and persist only validated results, because incomplete responses must not appear as diagnoses.
 - Keep installability manifest-only and unlock call sounds through an explicit user gesture, because installation does not imply offline caching or background notifications.
 - Emit engagement events through the built-in Lovable tracking global at successful existing actions; use order and mechanic records for operational dashboard aggregates, because visitor telemetry and business totals are separate sources.
+- Keep mechanic account provisioning in authenticated server functions with a caller-role check before the privileged Auth client; never reset an existing user's password from this flow, because registration must not become account takeover.
+- Keep OS signatures as staff-scoped order data and validate normalized strokes server-side; generate download blobs in the browser and deliver only after preparation, because signatures are private and mobile downloads need an explicit gesture.

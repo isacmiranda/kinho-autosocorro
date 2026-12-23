@@ -347,6 +347,36 @@ export type Database = {
           },
         ]
       }
+      order_signatures: {
+        Row: {
+          customer_strokes: NonNullable<Json>
+          mechanic_strokes: NonNullable<Json>
+          order_id: string
+          signed_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          customer_strokes?: NonNullable<Json>
+          mechanic_strokes?: NonNullable<Json>
+          order_id: string
+          signed_at?: string
+        }
+        Update: {
+          customer_strokes?: NonNullable<Json>
+          mechanic_strokes?: NonNullable<Json>
+          order_id?: string
+          signed_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_signatures_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           aceito_em: string | null
