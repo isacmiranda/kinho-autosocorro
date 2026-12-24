@@ -71,6 +71,13 @@
       "when": 1798067574595,
       "tag": "0009_order_signatures",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798070926603,
+      "tag": "0010_immutable_os_versions_and_primary_admin",
+      "breakpoints": true
     }
   ]
 }

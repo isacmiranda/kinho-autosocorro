@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { createMechanicAccess } from "@/features/account/access.functions";
+import { createMechanicAccess, registerMechanicWithAccess } from "@/features/account/access.functions";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -78,9 +78,11 @@ export function AdminMechanics({ mechanics, adminIds, onChange }: { mechanics: M
   );
 }
 
-const EMPTY = { nome: "", telefone: "", email: "", regiao: "", equipamento: "" };
+const EMPTY = { nome: "", telefone: "", email: "", regiao: "", equipamento: "", password: "" };
 
 function NewMechanicForm({ onCreated }: { onCreated: () => void }) {
+  const register = useServerFn(registerMechanicWithAccess);
+  const [role, setRole] = useState<"mecanico" | "admin">("mecanico");
   const [open, setOpen] = useState(false);
   const [f, setF] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
@@ -91,14 +93,13 @@ function NewMechanicForm({ onCreated }: { onCreated: () => void }) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) { toast.error("Informe um e-mail válido"); return; }
     if (f.telefone.replace(/\D/g, "").length < 10) { toast.error("Informe o telefone com DDD"); return; }
     setSaving(true);
-    const { error } = await supabase.rpc("admin_create_mechanic", {
-      _nome: f.nome, _telefone: f.telefone, _email: f.email, _regiao: f.regiao, _equipamento: f.equipamento,
-    });
-    setSaving(false);
-    if (error) { toast.error("Não foi possível cadastrar o mecânico"); return; }
-    window.__lovableEvents?.track?.("project.mechanic_registered", { source: "admin" });
-    toast.success(`${f.nome.trim()} cadastrado. Peça para ele entrar com ${f.email.trim()}.`);
-    setF(EMPTY); setOpen(false); onCreated();
+    try {
+      const result = await register({ data: { ...f, role } });
+      window.__lovableEvents?.track?.("project.mechanic_registered", { source: "admin" });
+      toast.success(result.confirmationSent ? "Cadastro e acesso criados. O titular deve confirmar o e-mail para entrar." : "Acesso criado; o e-mail de confirmação não foi enviado. Reenvie pela tela Entrar.");
+      setF(EMPTY); setRole("mecanico"); setOpen(false); onCreated();
+    } catch (error) { setF((current) => ({ ...current, password: "" })); toast.error(error instanceof Error ? error.message : "Não foi possível cadastrar"); onCreated(); }
+    finally { setSaving(false); }
   }
   const field = (k: keyof typeof EMPTY, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <div className="space-y-1">
@@ -112,11 +113,14 @@ function NewMechanicForm({ onCreated }: { onCreated: () => void }) {
         <h3 className="text-base">Novo mecânico</h3>
         {field("nome", "Nome completo", { autoComplete: "off" })}
         {field("telefone", "Telefone / WhatsApp com DDD", { inputMode: "tel" })}
-        {field("email", "E-mail que ele vai usar para entrar", { type: "email", inputMode: "email" })}
+        {field("email", "E-mail de acesso", { type: "email", inputMode: "email", required: true })}
+        {field("password", "Senha inicial", { type: "password", autoComplete: "new-password", required: true, minLength: 8, maxLength: 128 })}
+        <fieldset className="space-y-2"><legend className="font-semibold">Perfil de acesso</legend><label className="flex items-center gap-2"><input type="radio" name="new-role" checked={role === "mecanico"} onChange={() => setRole("mecanico")} />Mecânico comum</label><label className="flex items-center gap-2"><input type="radio" name="new-role" checked={role === "admin"} onChange={() => setRole("admin")} />Administrador</label></fieldset>
+        <p className="text-xs text-muted-foreground">A senha deve ter pelo menos 8 caracteres. Entregue-a com segurança. O titular confirma o e-mail e pode mudar a senha em Conta. Administradores podem gerenciar o app e ver o faturamento.</p>
         {field("regiao", "Região de atendimento (opcional)")}
         {field("equipamento", "Equipamento / veículo (opcional)")}
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" onClick={() => { setOpen(false); setF(EMPTY); }}>Cancelar</Button>
+          <Button type="button" variant="outline" onClick={() => { setOpen(false); setF(EMPTY); setRole("mecanico"); }}>Cancelar</Button>
           <Button type="submit" disabled={saving}>{saving ? "Salvando…" : "Cadastrar"}</Button>
         </div>
       </form>
@@ -150,6 +154,7 @@ function EditMechanicForm({ m, onDone }: { m: Mechanic; onDone: () => void }) {
 }
 
 function MechanicAccess({ m }: { m: Mechanic }) {
+  const [role, setRole] = useState<"mecanico" | "admin">("mecanico");
   const create = useServerFn(createMechanicAccess);
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
@@ -159,13 +164,13 @@ function MechanicAccess({ m }: { m: Mechanic }) {
   return <form className="space-y-2 border-t border-border pt-3" onSubmit={async (e) => {
     e.preventDefault(); setBusy(true);
     try {
-      const r = await create({ data: { mechanicId: m.id, password } });
+      const r = await create({ data: { mechanicId: m.id, password, role } });
       setPassword(""); setResult(r.confirmationSent ? "Acesso criado. O mecânico deve confirmar o e-mail antes de entrar com a senha inicial. Depois, pode alterá-la em Conta." : "Acesso criado, mas o e-mail não foi enviado. Peça ao mecânico para criar a conta novamente com o mesmo e-mail na tela Entrar para reenviar a confirmação.");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível criar o acesso"); }
     finally { setBusy(false); }
   }}>
     <p className="text-sm">Crie uma senha inicial e entregue-a ao mecânico com segurança. O e-mail será confirmado pelo próprio titular.</p>
-    {result ? <p role="status">{result}</p> : <><Label htmlFor={`access-${m.id}`}>Senha inicial</Label><Input id={`access-${m.id}`} type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /><Button disabled={busy} type="submit">{busy ? "Criando…" : "Criar acesso"}</Button></>}
+    {result ? <p role="status">{result}</p> : <><Label htmlFor={`access-${m.id}`}>Senha inicial</Label><Input id={`access-${m.id}`} type="password" autoComplete="new-password" required minLength={8} maxLength={128} value={password} onChange={(e) => setPassword(e.target.value)} /><fieldset><legend>Perfil de acesso</legend><label className="flex gap-2"><input type="radio" name={`role-${m.id}`} checked={role === "mecanico"} onChange={() => setRole("mecanico")} />Mecânico comum</label><label className="flex gap-2"><input type="radio" name={`role-${m.id}`} checked={role === "admin"} onChange={() => setRole("admin")} />Administrador</label></fieldset><Button disabled={busy} type="submit">{busy ? "Criando…" : "Criar acesso"}</Button></>}
     <Button variant="outline" type="button" onClick={() => { setOpen(false); setPassword(""); }}>Fechar</Button>
   </form>;
 }

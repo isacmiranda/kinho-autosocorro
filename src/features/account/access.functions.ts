@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { mechanicAccessSchema } from "./access-schema";
+import { mechanicAccessSchema, registerMechanicSchema } from "./access-schema";
 
 export const createMechanicAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -8,16 +8,21 @@ export const createMechanicAccess = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (roleError || isAdmin !== true) throw new Error("Acesso exclusivo de administradores");
-    const { data: mechanic, error } = await context.supabase.from("mechanics").select("id, user_id, email, nome, telefone, status_cadastro").eq("id", data.mechanicId).single();
-    if (error || !mechanic?.email || mechanic.status_cadastro !== "aprovado") throw new Error("Informe um e-mail e aprove o cadastro primeiro");
-    if (mechanic.user_id) throw new Error("Esta conta já está vinculada. O mecânico deve usar Esqueci a senha.");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email: mechanic.email, password: data.password, email_confirm: false,
-      user_metadata: { nome: mechanic.nome, telefone: mechanic.telefone },
-    });
-    if (createError || !created.user) throw new Error("Não foi possível criar o acesso. Se esse e-mail já tem conta, use Esqueci a senha ou entre com Google.");
-    const { error: sendError } = await supabaseAdmin.auth.resend({ type: "signup", email: mechanic.email,
-      options: { emailRedirectTo: "https://kinho-autosocorro.lovable.app/conta" } });
-    return { confirmationSent: !sendError };
+    const { provisionMechanicAccess } = await import("./access.server");
+    return provisionMechanicAccess(context.supabase, data);
+  });
+
+export const registerMechanicWithAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => registerMechanicSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || isAdmin !== true) throw new Error("Somente administradores podem cadastrar acessos");
+    const { data: existing, error: existingError } = await context.supabase.from("mechanics").select("id").ilike("email", data.email).maybeSingle();
+    if (existingError || existing) throw new Error("E-mail já cadastrado. Use as opções no cadastro existente.");
+    const { data: mechanicId, error } = await context.supabase.rpc("admin_create_mechanic", { _nome: data.nome, _telefone: data.telefone, _email: data.email, _regiao: data.regiao, _equipamento: data.equipamento });
+    if (error || !mechanicId) throw new Error("Não foi possível cadastrar o mecânico");
+    const { provisionMechanicAccess } = await import("./access.server");
+    try { return await provisionMechanicAccess(context.supabase, { mechanicId, password: data.password, role: data.role }); }
+    catch (e) { throw new Error(`Cadastro salvo. ${e instanceof Error ? e.message : "O acesso não foi concluído."}`); }
   });

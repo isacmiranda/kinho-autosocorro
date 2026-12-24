@@ -253,6 +253,48 @@ export type Database = {
         }
         Relationships: []
       }
+      order_document_versions: {
+        Row: {
+          customer_strokes: NonNullable<Json>
+          id: string
+          mechanic_strokes: NonNullable<Json>
+          order_id: string
+          signed_at: string
+          signed_by: string
+          snapshot: NonNullable<Json>
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          customer_strokes: NonNullable<Json>
+          id?: string
+          mechanic_strokes: NonNullable<Json>
+          order_id: string
+          signed_at?: string
+          signed_by: string
+          snapshot: NonNullable<Json>
+          version: number
+        }
+        Update: {
+          customer_strokes?: NonNullable<Json>
+          id?: string
+          mechanic_strokes?: NonNullable<Json>
+          order_id?: string
+          signed_at?: string
+          signed_by?: string
+          snapshot?: NonNullable<Json>
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_document_versions_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_events: {
         Row: {
           ator: string | null
@@ -878,6 +920,9 @@ export type Database = {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
       }
+      is_primary_admin: { Args: { _user_id: string }; Returns: boolean }
+      os_content: { Args: { _snapshot: Json }; Returns: Json }
+      os_snapshot: { Args: { _order_id: string }; Returns: Json }
       process_order_dispatch: {
         Args: { _order_id: string }
         Returns: undefined
@@ -898,6 +943,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      valid_os_strokes: { Args: { _strokes: Json }; Returns: boolean }
     }
     Enums: {
       app_role: "cliente" | "mecanico" | "admin"

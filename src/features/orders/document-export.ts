@@ -1,12 +1,13 @@
 import { logoUrl } from "@/components/app/Logo";
 import { formatBRL, formatDateTime, orderNumber } from "@/lib/format";
 import { PAYMENT_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "./types";
-import type { getOrderDocument } from "./document.functions";
+import { DRAFT_MARK, type DocumentSnapshot } from "./document-schema";
 import type { Strokes } from "./document-schema";
 import { paintStrokes } from "./SignaturePad";
 
-type DocumentData = Awaited<ReturnType<typeof getOrderDocument>>;
-export async function prepareOrderFiles(data: DocumentData, customer: Strokes, mechanic: Strokes) {
+export async function prepareOrderFiles(data: DocumentSnapshot, signed: { customer: Strokes; mechanic: Strokes; signedAt: string; version: number } | null = null) {
+  const customer = signed?.customer ?? [];
+  const mechanic = signed?.mechanic ?? [];
   const pages: HTMLCanvasElement[] = [];
   let canvas: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D;
@@ -38,11 +39,11 @@ export async function prepareOrderFiles(data: DocumentData, customer: Strokes, m
   }
   const o = data.order;
   line(`Criado: ${formatDateTime(o.created_at)}`);
-  line(`Situação: ${STATUS_LABEL[o.status]}`);
+  line(signed ? `OS assinada · Versão ${signed.version}` : `Situação: ${STATUS_LABEL[o.status]}`);
   line(o.modalidade === "retirada" ? "Modalidade: Retirada na oficina" : "Modalidade: Entrega / atendimento no local", true);
   if (o.agendado_para) line(`Agendado: ${formatDateTime(o.agendado_para)}`);
   line(`Cliente: ${o.customer_nome} · ${o.customer_telefone}`);
-  const v = (o.veiculo ?? {}) as Record<string, unknown>;
+  const v = o.veiculo;
   line(`Veículo: ${[v.marca, v.modelo, v.placa].filter(Boolean).join(" · ")}`);
   line(`Endereço: ${o.endereco ?? "Não informado"}`);
   line(`Mecânico: ${data.mechanicName}`);
@@ -50,21 +51,25 @@ export async function prepareOrderFiles(data: DocumentData, customer: Strokes, m
   y += 20; line("Serviços e produtos", true);
   if (!data.items.length) line("Itens não discriminados neste chamado. Consulte o total acordado.");
   for (const i of data.items) { line(`${i.quantidade}x ${i.descricao} — ${formatBRL(i.valor_unitario * i.quantidade)}`); if (i.detalhe) line(i.detalhe); }
-  if (o.desconto) line(`Desconto: ${formatBRL(o.desconto)}`);
+  line(`Subtotal: ${formatBRL(o.subtotal)}`);
+  if (o.desconto) line(`Desconto: ${formatBRL(o.desconto)}${o.desconto_motivo ? ` · ${o.desconto_motivo}` : ""}`);
   y += 15; line(`Total do chamado: ${formatBRL(o.total)}`, true);
   line(`${PAYMENT_LABEL[o.forma_pagamento]} · ${PAYMENT_STATUS_LABEL[o.status_pagamento]}`);
   if (y + 440 > height - margin) newPage();
   y += 30; line("Assinaturas", true);
-  const signedAt = customer.length || mechanic.length ? formatDateTime(data.signatures?.signed_at ?? new Date().toISOString()) : "____/____/________";
+  const signedAt = signed ? formatDateTime(signed.signedAt) : null;
   for (const [label, strokes] of [["Cliente", customer], ["Mecânico", mechanic]] as const) {
     paintStrokes(ctx!, strokes, margin, y, 800, 115); y += 125;
-    ctx!.beginPath(); ctx!.moveTo(margin, y); ctx!.lineTo(width - margin, y); ctx!.stroke(); y += 30; line(`${label} · Data: ${signedAt}`); y += 10;
+    ctx!.beginPath(); ctx!.moveTo(margin, y); ctx!.lineTo(width - margin, y); ctx!.stroke(); y += 30; line(strokes.length && signedAt ? `${label} · Data: ${signedAt}` : label); y += 10;
   }
   ctx!.font = "18px Arial"; ctx!.fillText("Registro de atendimento. Não substitui documento fiscal.", margin, height - 40);
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   const jpegs: Blob[] = [];
   for (const page of pages) {
+    if (!signed) {
+      const c = page.getContext("2d")!; c.save(); c.fillStyle = "#ffffff"; c.fillRect(0, height - 66, width, 66); c.fillStyle = "#9a3412"; c.font = "bold 26px Arial"; c.textAlign = "center"; c.fillText(DRAFT_MARK, width / 2, height - 28); c.restore();
+    }
     const blob = await new Promise<Blob>((resolve, reject) => page.toBlob((b) => b ? resolve(b) : reject(new Error("Não foi possível gerar a imagem")), "image/jpeg", 0.92));
     jpegs.push(blob);
     const image = await pdf.embedJpg(await blob.arrayBuffer()); const p = pdf.addPage([595.28, 841.89]); p.drawImage(image, { x: 0, y: 0, width: 595.28, height: 841.89 });
